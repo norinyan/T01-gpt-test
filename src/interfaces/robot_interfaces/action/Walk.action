@@ -1,0 +1,13 @@
+# Goal
+float32 vx
+float32 vy
+float32 wz
+float32 duration
+---
+# Result
+bool success
+string message
+---
+# Feedback
+float32 distance
+string state

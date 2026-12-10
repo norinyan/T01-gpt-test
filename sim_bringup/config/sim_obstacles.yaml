@@ -1,0 +1,44 @@
+# 仿真障碍物场景：ros2 launch sim_bringup sim.launch.py obstacles:=true 时由 sim_obstacles.py 读取（只给真值，动静由 sim_perception.py 按实车规则判定）。
+# 坐标为 world（仿真中与 map 重合），单位 m、m/s、s。
+# 改完重启仿真即生效（软链接安装，无需重新编译）。
+#
+# 每个障碍物是一个长方体，按顺序经历：等待触发 → 走到停留点 → 停留 →（mode 为 block_then_return 时）原路返回 → 消失。
+#   trigger_robot_x_below  车的 x 坐标小于这个值时开始走（本测试路线由东向西走，x 逐渐减小）
+#   mode: stay               走到停留点后一直不动（测试绕行）
+#   mode: walk_through       一路走到 stop 后消失，不停留（对向行人，测试错身绕行）
+#   mode: block_then_return  走到停留点后挡住；车停稳后再等 hold_after_robot_stopped 秒，原路返回并消失（测试停车）
+#                            车一直没停稳的话，停留 max_hold 秒后也会返回
+#
+# 也可以回放实录 bag 里的真实障碍物（字段 bag、tracks、trigger_robot_x_below、shift、time_scale），
+# 写法和一键测试见 doc/bag仿真.md 与 sim_bringup/config/scenarios/bag_test02_example.yaml。
+
+publish_rate: 10.0            # 发布频率，Hz
+robot_stopped_speed: 0.02     # 车速低于此值持续 0.5 s 视为停稳，m/s
+yield_distance: 0.5           # 行人走动时，下一步会离车身小于此距离就停下等车让开（像真实的人一样不往车上撞），m
+
+obstacles:
+  - name: 横向行人
+    size: [0.5, 0.5, 1.7]     # 长、宽、高
+    start: [4.5, -2.5]        # 出发点（路线南侧）
+    stop: [4.5, 0.25]         # 停留点（路线上）
+    speed: 0.6
+    trigger_robot_x_below: 10.0
+    mode: stay
+
+  - name: 挡门行人
+    size: [0.5, 0.5, 1.7]
+    start: [-12.5, 0.5]       # 出发点（门的另一侧）
+    stop: [-10.0, 0.2]        # 停留点（门口，挡住路线）
+    speed: 0.6
+    trigger_robot_x_below: -5.0
+    mode: block_then_return
+    hold_after_robot_stopped: 8.0
+    max_hold: 30.0
+
+  - name: 对向行人
+    size: [0.5, 0.5, 1.7]
+    start: [-5.0, 0.1]        # 出发点（路线上，迎着车走来）
+    stop: [0.0, 0.1]          # 走到这里消失
+    speed: 0.5                # 行走速度，m/s；越慢越容易错身绕过
+    trigger_robot_x_below: 4.0
+    mode: walk_through

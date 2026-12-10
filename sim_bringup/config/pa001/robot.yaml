@@ -1,0 +1,36 @@
+robot_type: T01PA001
+robots:
+  T01PA001:
+    # 机器人参数：global_node、local_node、离线地图工具都读取。
+    # 换车时复制本文件，在 launch 中指定。
+    # 单位：长度 m，角度 rad，时间 s；以 base_link 为原点，x 前、y 左、z 上。
+    # 标记：[测] 需实车测量确认  [建图] 修改后需重新生成规划地图
+
+    model: ackermann         # 机器人模型：全局规划按它选运动学和碰撞模型；目前只有 ackermann
+
+    geometry:
+      front_extent: 0.44     # base_link 到车头 [测][建图]
+      rear_extent: 0.40      # base_link 到车尾 [测][建图]
+      half_width: 0.31       # 车宽的一半 [测][建图]
+      height: 1.65           # 车身最高点离地高度，含雷达支架 [测][建图]
+      base_height: 0.046     # base_link 离地高度；全局路径 z 按此高度输出 [测]
+      ground_clearance: 0.04 # 车底最低点离地高度；低于此高度的障碍点忽略 [测]
+      safety_margin: 0.05    # 水平安全余量；调大离障碍更远，窄道更难通过 [建图]
+
+    ackermann:
+      wheelbase: 0.594                         # 轴距 [测]
+      min_turning_radius: 1.30                 # 最小转弯半径；全局和局部路径的曲率上限 [测]
+      steering_rate: 0.40                      # 前轮转角变化率上限，rad/s；限制转向快慢 [测]
+      rear_axle_offset: [-0.304, 0.0, 0.045]   # 后轴中心在 base_link 中的位置 [测]
+      yaw_rate_gain: 1.0                       # 底盘实际角速度 ÷ /cmd_vel 角速度；local_node 发指令时角速度除以它。
+                                               # 2026-11-13 录包持续转向段约为 1.0，取消旧 0.70 的额外放大；需按当前底盘标定 [测]
+
+    limits:
+      max_speed: 1.0      # 前进速度上限，m/s [测]
+      acceleration: 0.30   # 加速度上限，m/s² [测]
+      deceleration: 0.50   # 减速度上限，m/s²；决定刹车距离 [测]
+      lateral_acceleration: 0.30  # 横向加速度上限，m/s²；限制转弯时的速度 [测]
+
+    traversability:
+      max_step: 0.16       # 能越过的最大台阶高度 [测][建图]
+      slope_max: 0.40      # 能爬的最大坡度，约 23° [测][建图]

@@ -1,0 +1,21 @@
+# 终点前绕行测试：终点前约 1 m 的路线上有箱子，车横向绕开后来不及回到路线就到终点附近。
+#   bash sim_bringup/tools/obstacle_test.sh sim_bringup/config/scenarios/goal_offset_example.yaml [--headless --exit]
+# 期望：车在终点附近停稳后，距终点不超过 goal.near_tolerance 判为到达（原因写"终点附近停车"），
+# 超过则立即报失败并写明原因，不再空等 block_timeout。
+# 坐标为 world，单位 m、m/s、s；改完直接重新运行，不用编译。
+
+start: [3.0, 0.5, 180]       # 起点 x, y, 车头朝向（度，0 朝东，90 朝北）
+goal: [-6.0, 0.3]            # 终点 x, y（可停车位置，plan_test 已检查）
+
+publish_rate: 10.0
+robot_stopped_speed: 0.02
+yield_distance: 0.5
+
+obstacles:
+  - name: 终点前的箱子         # 地图里没有，一出现就不动，只在实时静态点云里
+    size: [0.6, 0.4, 0.8]
+    start: [-4.9, 0.35]
+    stop: [-4.9, 0.35]
+    speed: 0.5
+    trigger_robot_x_below: 2.5
+    mode: stay

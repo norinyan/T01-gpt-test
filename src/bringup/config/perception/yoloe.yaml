@@ -1,0 +1,42 @@
+# 同一 YOLOE 节点检测物体和楼梯。
+# 原图模式默认不依赖标定；开启去畸变需真实的 equidistant CameraInfo。
+yoloe_segmentation:
+  ros__parameters:
+    # C++ pytorch 使用从 .pt 导出的 .torchscript；tensorrt 使用目标 Jetson 的 .engine。
+    backend: tensorrt
+    # 首次启动用同目录 best.onnx + best.onnx.json 自动生成目标 GPU 的 engine。
+    model: models/object_detection/best.onnx
+    # 模型正方形输入边长，像素；必须与已导出的模型一致，修改需重新导出。
+    imgsz: 640
+    # CUDA 设备编号字符串；TensorRT 只能使用 GPU，不能填 cpu。
+    device: "0"
+    # 完整编号表与 model_test_yoloe_total.py 一致，保留 stairs=0 以避免其他编号移位。
+    # 视觉提示 26 在后处理中并入 stairs=0，按原类别表发布。
+    classes: [stairs, person, bicycle, car, motorcycle, bus, truck, dog, stroller,
+              wheelchair, cart, cardboard box, chair, trash can, traffic cone,
+              barrier, curb, door, glass wall, pole, pillar, tree, bush, cat,
+              fence, electric scooter]
+    # 所有文本类别（含 stairs）共享阈值。视觉楼梯在合并前使用独立阈值。
+    confidence: 0.20
+    # 内部视觉楼梯提示的置信度下限，0～1；合并前独立于文本阈值。
+    visual_confidence: 0.30
+    # 是否先按鱼眼内参校正；true 需收到对应相机的有效 CameraInfo。
+    undistort: false
+    # 四路图像/内参从 resource 读取。每路只按本频率主动取最新图，避免 30 Hz 大图逐帧反序列化。
+    # rate_hz 必须大于 0 且不超过 10；算力不足时实际频率降低，不积压或补发旧帧。
+    front:
+      # 本路识别频率上限，Hz，范围大于0且不超过10；过载丢旧帧，不保证达到上限。
+      rate_hz: 10.0
+    back:
+      # 本路识别频率上限，Hz，范围大于0且不超过10；过载丢旧帧，不保证达到上限。
+      rate_hz: 10.0
+    left:
+      # 本路识别频率上限，Hz，范围大于0且不超过10；过载丢旧帧，不保证达到上限。
+      rate_hz: 5.0
+    right:
+      # 本路识别频率上限，Hz，范围大于0且不超过10；过载丢旧帧，不保证达到上限。
+      rate_hz: 5.0
+    # 鱼眼校正视野保留比例，0～1；越大保留视野越广，须与视觉测距使用相同像素定义。
+    rectify_balance: 0.5
+    # 连续检测确认帧数；每个相机分别计数，调大更稳定但出现更迟。
+    stable_frames: 2

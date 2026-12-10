@@ -1,0 +1,7 @@
+no_entry_layer:
+  ros__parameters:
+    zone1:
+      # 区域点云路径，相对 resource 根；不以当前 shell 工作目录解析。
+      pcd: "locmaps/no_entry1.pcd"
+      # 该禁入区域的启用开关。
+      is_enabled: true

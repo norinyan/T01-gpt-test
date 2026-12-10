@@ -1,0 +1,2092 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com)
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<!-- base_link 与 imuMain_link 重合；CAD 几何和其他安装位置已从旧根系平移到 IMU 原点。 -->
+<robot
+  name="T01_V2">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.01636 -0.000654155 0.04057"
+        rpy="0 0 0" />
+      <mass
+        value="8.735" />
+      <inertia
+        ixx="0.076243018"
+        ixy="0.000229243"
+        ixz="-0.01091627"
+        iyy="0.095600014"
+        iyz="0.000870071"
+        izz="0.073772173" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 2.5845e-05 -0.006"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 2.5845e-05 -0.006"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="imuMain_link">
+    <inertial>
+      <origin
+        xyz="1E-05 0 0.00471"
+        rpy="0 0 0" />
+      <mass
+        value="0.008" />
+      <inertia
+        ixx="3.72E-07"
+        ixy="0"
+        ixz="3E-09"
+        iyy="4.1E-07"
+        iyz="0"
+        izz="6.72E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_IMU.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_IMU.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_IMU_joint"
+    type="fixed">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="imuMain_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <!-- Airy 官方 +Z 指向圆顶、+X 背离航插；STL 仍用 CAD 轴，局部位姿按逆旋转换算。 -->
+  <link
+    name="lidar_link">
+    <inertial>
+      <origin
+        xyz="-0.00009 0.00001 0.0277"
+        rpy="3.141592653589793 -1.5707963267948966 0" />
+      <mass
+        value="0.23" />
+      <inertia
+        ixx="6.4746E-05"
+        ixy="-1.7E-08"
+        ixz="-3.24E-07"
+        iyy="7.1865E-05"
+        iyz="4E-09"
+        izz="7.157E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="3.141592653589793 -1.5707963267948966 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_laser.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="3.141592653589793 -1.5707963267948966 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_laser.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_laser_joint"
+    type="fixed">
+    <origin
+      xyz="0.1145 0 0.298"
+      rpy="3.141592653589793 -1.5707963267948966 0" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="lidar_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="forward_rgb_link">
+    <inertial>
+      <origin
+        xyz="0.01248 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.022" />
+      <inertia
+        ixx="3.095E-06"
+        ixy="0"
+        ixz="0"
+        iyy="2.779E-06"
+        iyz="-7E-09"
+        izz="2.779E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGB_F.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGB_F.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_RGB_F_joint"
+    type="fixed">
+    <origin
+      xyz="0.11825 0 0.15026"
+      rpy="0 -0.5236 0" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="forward_rgb_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="back_rgb_link">
+    <inertial>
+      <origin
+        xyz="-0.012484 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.022" />
+      <inertia
+        ixx="3.095E-06"
+        ixy="0"
+        ixz="0"
+        iyy="2.779E-06"
+        iyz="7E-09"
+        izz="2.779E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGB_B.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGB_B.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_RGB_B_joint"
+    type="fixed">
+    <origin
+      xyz="-0.1105 0 0.085"
+      rpy="0 0 0" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="back_rgb_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="right_rgb_link">
+    <inertial>
+      <origin
+        xyz="0 -0.012484 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.022" />
+      <inertia
+        ixx="2.779E-06"
+        ixy="0"
+        ixz="-7E-09"
+        iyy="3.095E-06"
+        iyz="0"
+        izz="2.779E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGB_R.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGB_R.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_RGB_R_joint"
+    type="fixed">
+    <origin
+      xyz="0.13232 -0.105144155 0.14745"
+      rpy="0.5236 0 0.45379" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="right_rgb_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="left_rgb_link">
+    <inertial>
+      <origin
+        xyz="0 0.012484 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.022" />
+      <inertia
+        ixx="2.779E-06"
+        ixy="0"
+        ixz="7E-09"
+        iyy="3.095E-06"
+        iyz="0"
+        izz="2.779E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGB_L.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGB_L.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_RGB_L_joint"
+    type="fixed">
+    <origin
+      xyz="0.132323124039982 0.105143366168209 0.147448185145259"
+      rpy="-0.523598775596079 0 -0.45378560551852" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="left_rgb_link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="d435i_color_optical_frame">
+    <inertial>
+      <origin
+        xyz="0.01716 0.00433 -1E-05"
+        rpy="0 0 0" />
+      <mass
+        value="0.19" />
+      <inertia
+        ixx="6.2303E-05"
+        ixy="2.808E-06"
+        ixz="-3.5E-08"
+        iyy="1.1578E-05"
+        iyz="2E-08"
+        izz="6.6327E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGBD_F.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_RGBD_F.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_RGBD_F_joint"
+    type="fixed">
+    <origin
+      xyz="0.116956493673127 -1.1573600740023e-10 0.09690883726852"
+      rpy="0 0.610865238192961 0" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="d435i_color_optical_frame" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="body_link_radar_B">
+    <inertial>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.015" />
+      <inertia
+        ixx="2.994E-06"
+        ixy="0"
+        ixz="0"
+        iyy="3.322E-06"
+        iyz="0"
+        izz="1.511E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_radar_B.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_radar_B.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_radar_B_joint"
+    type="fixed">
+    <origin
+      xyz="-0.176999999998545 -2.51954647398941e-10 -0.0755000000008928"
+      rpy="0 0 0" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="body_link_radar_B" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="body_link_radar_R">
+    <inertial>
+      <origin
+        xyz="6E-05 0.01123 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.015" />
+      <inertia
+        ixx="3.322E-06"
+        ixy="-1E-09"
+        ixz="0"
+        iyy="2.994E-06"
+        iyz="0"
+        izz="1.511E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_radar_R.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_radar_R.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_radar_R_joint"
+    type="fixed">
+    <origin
+      xyz="-0.162120943752819 -0.114208992224682 -0.0755000000008187"
+      rpy="0 0 -0.681037064181687" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="body_link_radar_R" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="body_link_radar_L">
+    <inertial>
+      <origin
+        xyz="0 -0.01123 0"
+        rpy="0 0 0" />
+      <mass
+        value="0.015" />
+      <inertia
+        ixx="3.322E-06"
+        ixy="0"
+        ixz="0"
+        iyy="2.994E-06"
+        iyz="0"
+        izz="1.511E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_radar_L.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_link_radar_L.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_radar_L_joint"
+    type="fixed">
+    <origin
+      xyz="-0.160646835465294 0.114161652749443 -0.075500000000811"
+      rpy="0 0 0.60423962114513" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="body_link_radar_L" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="waist_lift_link">
+    <inertial>
+      <origin
+        xyz="0.01646 0.00012 0.02827"
+        rpy="0 0 0" />
+      <mass
+        value="2.405" />
+      <inertia
+        ixx="0.0077319"
+        ixy="-1.8677E-05"
+        ixz="-0.00070885"
+        iyy="0.012189"
+        iyz="-6.284E-06"
+        izz="0.017614" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_up.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_up.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_up"
+    type="prismatic">
+    <origin
+      xyz="0 0 -0.12667"
+      rpy="0 0 0" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="waist_lift_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-0.214"
+      upper="0"
+      effort="300"
+      velocity="0.036" />
+  </joint>
+  <link
+    name="waist_joint_link">
+    <inertial>
+      <origin
+        xyz="-0.0025527 7.5999E-05 -0.078238"
+        rpy="0 0 0" />
+      <mass
+        value="4.004" />
+      <inertia
+        ixx="0.012867"
+        ixy="-0.00026142"
+        ixz="-0.00021805"
+        iyy="0.068134"
+        iyz="-4.0988E-05"
+        izz="0.06828" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_yaw_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/body_yaw_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="body_yaw_Joint"
+    type="revolute">
+    <origin
+      xyz="0 0 0"
+      rpy="0 0 0" />
+    <parent
+      link="waist_lift_link" />
+    <child
+      link="waist_joint_link" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.6652"
+      upper="1.57"
+      effort="45"
+      velocity="13.614" />
+  </joint>
+  <link
+    name="left_wheel_link">
+    <inertial>
+      <origin
+        xyz="-0.00091328 3.2372E-06 -3.3696E-05"
+        rpy="0 0 0" />
+      <mass
+        value="1" />
+      <inertia
+        ixx="0.0052184"
+        ixy="-4.619E-08"
+        ixz="-1.1008E-07"
+        iyy="0.0027371"
+        iyz="-7.8761E-09"
+        izz="0.0027385" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/wheel_left_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/wheel_left_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_left_Joint"
+    type="continuous">
+    <!-- WheelFb 的左轮位于正轮轴侧；与正向滚动、IMU 正偏航一致。 -->
+    <origin
+      xyz="0.237 0 -0.1045"
+      rpy="0 0 0" />
+    <parent
+      link="waist_joint_link" />
+    <child
+      link="left_wheel_link" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      effort="28.68"
+      velocity="99.48" />
+  </joint>
+  <link
+    name="right_wheel_link">
+    <inertial>
+      <origin
+        xyz="0.00091328 -3.2372E-06 -3.3696E-05"
+        rpy="0 0 0" />
+      <mass
+        value="1" />
+      <inertia
+        ixx="0.0052184"
+        ixy="-4.619E-08"
+        ixz="1.1008E-07"
+        iyy="0.0027371"
+        iyz="7.8761E-09"
+        izz="0.0027385" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/wheel_right_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/wheel_right_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="wheel_right_Joint"
+    type="continuous">
+    <origin
+      xyz="-0.237 0 -0.1045"
+      rpy="0 0 0" />
+    <parent
+      link="waist_joint_link" />
+    <child
+      link="right_wheel_link" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      effort="28.68"
+      velocity="99.48" />
+  </joint>
+  <link
+    name="kickstand_left_Link">
+    <inertial>
+      <origin
+        xyz="0.12094 0.00010476 0.00012456"
+        rpy="0 0 0" />
+      <mass
+        value="0.20412" />
+      <inertia
+        ixx="1.7937E-05"
+        ixy="4.02E-06"
+        ixz="1.5942E-05"
+        iyy="0.001558"
+        iyz="-4.98E-07"
+        izz="0.0015559" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_left_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_left_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="kickstand_left_Joint"
+    type="fixed">
+    <origin
+      xyz="-0.13667 0.064472 -0.13503"
+      rpy="0 0 0" />
+    <parent
+      link="waist_joint_link" />
+    <child
+      link="kickstand_left_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="kickstand_L1_Link">
+    <inertial>
+      <origin
+        xyz="-0.031149 -0.031152 0.0066707"
+        rpy="0 0 0" />
+      <mass
+        value="0.017223" />
+      <inertia
+        ixx="9.2997E-06"
+        ixy="-8.5224E-06"
+        ixz="1.8374E-06"
+        iyy="9.2716E-06"
+        iyz="1.8646E-06"
+        izz="1.7511E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_L1_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.8902 0.8902 0.91373 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_L1_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="kickstand_L1_Joint"
+    type="fixed">
+    <origin
+      xyz="0.06 -0.00097815 0.00020791"
+      rpy="0 0 0" />
+    <parent
+      link="kickstand_left_Link" />
+    <child
+      link="kickstand_L1_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="kickstand_L2_Link">
+    <inertial>
+      <origin
+        xyz="0.0077794 0.0028383 0.013988"
+        rpy="0 0 0" />
+      <mass
+        value="0.050522" />
+      <inertia
+        ixx="1.5419E-05"
+        ixy="2.09E-06"
+        ixz="3.27E-07"
+        iyy="2.0857E-05"
+        iyz="-2.82E-06"
+        izz="8.479E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_L2_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_L2_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="kickstand_L2_Joint"
+    type="fixed">
+    <origin
+      xyz="-0.060194 -0.061119 0.0078796"
+      rpy="0 0 0" />
+    <parent
+      link="kickstand_L1_Link" />
+    <child
+      link="kickstand_L2_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="kickstand_right_Link">
+    <inertial>
+      <origin
+        xyz="-0.12094 -0.00010476 0.00012456"
+        rpy="0 0 0" />
+      <mass
+        value="0.20412" />
+      <inertia
+        ixx="1.7937E-05"
+        ixy="4.02E-06"
+        ixz="-1.5942E-05"
+        iyy="0.001557996"
+        iyz="4.98E-07"
+        izz="0.0015559747" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_right_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_right_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="kickstand_right_Joint"
+    type="fixed">
+    <origin
+      xyz="0.13668 -0.064472 -0.13503"
+      rpy="0 0 0" />
+    <parent
+      link="waist_joint_link" />
+    <child
+      link="kickstand_right_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="kickstand_R1_Link">
+    <inertial>
+      <origin
+        xyz="0.031149 0.031152 0.0066707"
+        rpy="0 0 0" />
+      <mass
+        value="0.017223" />
+      <inertia
+        ixx="9.2997E-06"
+        ixy="-8.5224E-06"
+        ixz="-1.8374E-06"
+        iyy="9.2716E-06"
+        iyz="-1.8646E-06"
+        izz="1.7511E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_R1_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.8902 0.8902 0.91373 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_R1_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="kickstand_R1_Joint"
+    type="fixed">
+    <origin
+      xyz="-0.06 0.00097815 0.00020791"
+      rpy="0 0 0" />
+    <parent
+      link="kickstand_right_Link" />
+    <child
+      link="kickstand_R1_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="kickstand_R2_Link">
+    <inertial>
+      <origin
+        xyz="-0.0077794 -0.0028383 0.013988"
+        rpy="0 0 0" />
+      <mass
+        value="0.050522" />
+      <inertia
+        ixx="1.5419E-05"
+        ixy="2.09E-07"
+        ixz="-3.27E-07"
+        iyy="2.0857E-05"
+        iyz="2.82E-06"
+        izz="8.479E-06" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_R2_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/kickstand_R2_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="kickstand_R2_Joint"
+    type="fixed">
+    <origin
+      xyz="0.060194 0.061119 0.0078796"
+      rpy="0 0 0" />
+    <parent
+      link="kickstand_R1_Link" />
+    <child
+      link="kickstand_R2_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="camera dust cap_Link">
+    <inertial>
+      <origin
+        xyz="-0.030962 -0.017835 -0.0029072"
+        rpy="0 0 0" />
+      <mass
+        value="0.042123" />
+      <inertia
+        ixx="1.8102E-05"
+        ixy="-4.77E-07"
+        ixz="-3.779E-06"
+        iyy="1.9677E-05"
+        iyz="-4.5E-08"
+        izz="3.1965E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/camera%20dust%20cap_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/camera%20dust%20cap_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="camera dust cap_Joint"
+    type="revolute">
+    <origin
+      xyz="0.012792 0.0182 -0.1405"
+      rpy="0 0 0" />
+    <parent
+      link="waist_joint_link" />
+    <child
+      link="camera dust cap_Link" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.14"
+      upper="0"
+      effort="6"
+      velocity="5.236" />
+  </joint>
+  <link
+    name="s11_color_optical_frame">
+    <inertial>
+      <origin
+        xyz="-0.0096304 -0.00051192 0.0080589"
+        rpy="0 0 0" />
+      <mass
+        value="0.1" />
+      <inertia
+        ixx="6.2536E-05"
+        ixy="-4.93E-07"
+        ixz="1.88E-07"
+        iyy="9.827E-06"
+        iyz="4.6E-07"
+        izz="6.2578E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/camera_S11_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/camera_S11_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="camera_S11_Joint"
+    type="fixed">
+    <origin
+      xyz="-0.046205 0 -0.15003"
+      rpy="0 0 0" />
+    <parent
+      link="waist_joint_link" />
+    <child
+      link="s11_color_optical_frame" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="INFRARED_RECEIVER_Link">
+    <inertial>
+      <origin
+        xyz="1.0749E-06 0.0017252 -0.00058367"
+        rpy="0 0 0" />
+      <mass
+        value="0.0019061" />
+      <inertia
+        ixx="7.3E-08"
+        ixy="0"
+        ixz="0"
+        iyy="3.82E-07"
+        iyz="-1E-09"
+        izz="3.13E-07" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/INFRARED_RECEIVER_Link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/INFRARED_RECEIVER_Link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="INFRARED_RECEIVER_Joint"
+    type="fixed">
+    <origin
+      xyz="0 -0.08799 -0.0354"
+      rpy="0 0 0" />
+    <parent
+      link="waist_joint_link" />
+    <child
+      link="INFRARED_RECEIVER_Link" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="R_hip_link_pitch">
+    <inertial>
+      <origin
+        xyz="0.00061 -0.07479 9E-05"
+        rpy="0 0 0" />
+      <mass
+        value="1.265" />
+      <inertia
+        ixx="0.001640758"
+        ixy="1.1448E-05"
+        ixz="-3.968E-06"
+        iyy="0.001017365"
+        iyz="2.99E-07"
+        izz="0.001480089" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_hip_link_pitch.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_hip_link_pitch.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="R_hip_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 -0.078000155 0.054"
+      rpy="0 0 0" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="R_hip_link_pitch" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.491"
+      upper="1.745"
+      effort="180"
+      velocity="15.18" />
+  </joint>
+  <link
+    name="R_hip_link_roll">
+    <inertial>
+      <origin
+        xyz="0.02682 -0.08298 0.00516"
+        rpy="0 0 0" />
+      <mass
+        value="1.35" />
+      <inertia
+        ixx="0.002552578"
+        ixy="0.000486176"
+        ixz="-3.341E-05"
+        iyy="0.001265399"
+        iyz="7.3646E-05"
+        izz="0.002801932" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_hip_link_roll.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_hip_link_roll.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="R_hip_roll_joint"
+    type="revolute">
+    <origin
+      xyz="-0.03155 -0.082 0"
+      rpy="0 0 0" />
+    <parent
+      link="R_hip_link_pitch" />
+    <child
+      link="R_hip_link_roll" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-1.134"
+      upper="0.524"
+      effort="180"
+      velocity="15.18" />
+  </joint>
+  <link
+    name="R_hip_link_yaw">
+    <inertial>
+      <origin
+        xyz="6E-05 -0.00652 -0.2238"
+        rpy="0 0 0" />
+      <mass
+        value="1.466" />
+      <inertia
+        ixx="0.010468929"
+        ixy="9.696E-06"
+        ixz="-2.2379E-05"
+        iyy="0.010657134"
+        iyz="-0.000222182"
+        izz="0.00107488" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_hip_link_yaw.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_hip_link_yaw.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="R_hip_yaw_joint"
+    type="revolute">
+    <origin
+      xyz="0.03155 -0.096 -0.0269"
+      rpy="0 0 0" />
+    <parent
+      link="R_hip_link_roll" />
+    <child
+      link="R_hip_link_yaw" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.571"
+      upper="3.665"
+      effort="180"
+      velocity="15.18" />
+  </joint>
+  <link
+    name="R_knee_link_pitch">
+    <inertial>
+      <origin
+        xyz="-0.02286 0.00446 -0.20284"
+        rpy="0 0 0" />
+      <mass
+        value="1.118" />
+      <inertia
+        ixx="0.01836858"
+        ixy="7.8389E-05"
+        ixz="0.001705501"
+        iyy="0.019548329"
+        iyz="7.2874E-05"
+        izz="0.001365621" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_knee_link_pitch.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_knee_link_pitch.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="R_knee_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 -0.0404 -0.262"
+      rpy="0 0 0" />
+    <parent
+      link="R_hip_link_yaw" />
+    <child
+      link="R_knee_link_pitch" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-2.845"
+      upper="1.396"
+      effort="180"
+      velocity="15.18" />
+  </joint>
+  <link
+    name="R_ankle_link_pitch">
+    <inertial>
+      <origin
+        xyz="2E-05 0.03681 -0.00331"
+        rpy="0 0 0" />
+      <mass
+        value="0.808" />
+      <inertia
+        ixx="0.001534994"
+        ixy="-2.85E-07"
+        ixz="-2.31E-07"
+        iyy="0.001586046"
+        iyz="-0.000383743"
+        izz="0.000930594" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_ankle_link_pitch.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_ankle_link_pitch.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="R_ankle_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 0.0265 -0.32"
+      rpy="0 0 0" />
+    <parent
+      link="R_knee_link_pitch" />
+    <child
+      link="R_ankle_link_pitch" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-2.025"
+      upper="3.491"
+      effort="36"
+      velocity="9.32" />
+  </joint>
+  <link
+    name="R_ankle_link_yaw">
+    <inertial>
+      <origin
+        xyz="0.00348 -0.00434 0.05563"
+        rpy="0 0 0" />
+      <mass
+        value="0.591" />
+      <inertia
+        ixx="0.001004228"
+        ixy="-8.962E-06"
+        ixz="-2.0856E-05"
+        iyy="0.000990622"
+        iyz="-6.9124E-05"
+        izz="0.000365881" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_ankle_link_yaw.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_ankle_link_yaw.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="R_ankle_yaw_joint"
+    type="revolute">
+    <origin
+      xyz="0 0.055 0.0385"
+      rpy="0 0 0" />
+    <parent
+      link="R_ankle_link_pitch" />
+    <child
+      link="R_ankle_link_yaw" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-1.152"
+      upper="4.294"
+      effort="36"
+      velocity="9.32" />
+  </joint>
+  <link
+    name="R_ankle_link_RGBD">
+    <inertial>
+      <origin
+        xyz="0.00055 4E-05 0.01369"
+        rpy="0 0 0" />
+      <mass
+        value="0.077" />
+      <inertia
+        ixx="2.787E-06"
+        ixy="6E-09"
+        ixz="1.77E-07"
+        iyy="1.7454E-05"
+        iyz="-1E-08"
+        izz="1.7356E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_ankle_link_RGBD.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/R_ankle_link_RGBD.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="R_ankle_RGBD_joint"
+    type="fixed">
+    <origin
+      xyz="-0.001 -0.0405 0.023"
+      rpy="0 0 -7.1526E-05" />
+    <parent
+      link="R_ankle_link_yaw" />
+    <child
+      link="R_ankle_link_RGBD" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+  <link
+    name="L_hip_link_pitch">
+    <inertial>
+      <origin
+        xyz="0.00061 0.07495 -9E-05"
+        rpy="0 0 0" />
+      <mass
+        value="1.265" />
+      <inertia
+        ixx="0.001643606"
+        ixy="-1.8575E-05"
+        ixz="3.968E-06"
+        iyy="0.001017365"
+        iyz="1.485E-06"
+        izz="0.001482937" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_hip_link_pitch.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_hip_link_pitch.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="L_hip_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 0.077999845 0.054"
+      rpy="0 0 0" />
+    <parent
+      link="imuMain_link" />
+    <child
+      link="L_hip_link_pitch" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.491"
+      upper="1.745"
+      effort="180"
+      velocity="15.18" />
+  </joint>
+  <link
+    name="L_hip_link_roll">
+    <inertial>
+      <origin
+        xyz="0.02665 0.08283 0.00516"
+        rpy="0 0 0" />
+      <mass
+        value="1.35" />
+      <inertia
+        ixx="0.002547481"
+        ixy="-0.000482373"
+        ixz="-2.552E-05"
+        iyy="0.001263205"
+        iyz="-6.6501E-05"
+        izz="0.002794641" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_hip_link_roll.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_hip_link_roll.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="L_hip_roll_joint"
+    type="revolute">
+    <origin
+      xyz="-0.03155 0.082 0"
+      rpy="0 0 0" />
+    <parent
+      link="L_hip_link_pitch" />
+    <child
+      link="L_hip_link_roll" />
+    <axis
+      xyz="1 0 0" />
+    <limit
+      lower="-0.524"
+      upper="1.134"
+      effort="180"
+      velocity="15.18" />
+  </joint>
+  <link
+    name="L_hip_link_yaw">
+    <inertial>
+      <origin
+        xyz="8E-05 0.00652 -0.22366"
+        rpy="0 0 0" />
+      <mass
+        value="1.466" />
+      <inertia
+        ixx="0.010454335"
+        ixy="4.24E-06"
+        ixz="-1.565E-05"
+        iyy="0.010641656"
+        iyz="0.000228399"
+        izz="0.001074178" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_hip_link_yaw.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_hip_link_yaw.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="L_hip_yaw_joint"
+    type="revolute">
+    <origin
+      xyz="0.03155 0.096 -0.0269"
+      rpy="0 0 0" />
+    <parent
+      link="L_hip_link_roll" />
+    <child
+      link="L_hip_link_yaw" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.665"
+      upper="1.571"
+      effort="180"
+      velocity="15.18" />
+  </joint>
+  <link
+    name="L_knee_link_pitch">
+    <inertial>
+      <origin
+        xyz="-0.02279 -0.00446 -0.2029"
+        rpy="0 0 0" />
+      <mass
+        value="1.118" />
+      <inertia
+        ixx="0.018341984"
+        ixy="-7.8949E-05"
+        ixz="0.001696531"
+        iyy="0.019522395"
+        iyz="-7.2491E-05"
+        izz="0.001366284" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_knee_link_pitch.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_knee_link_pitch.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="L_knee_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 0.0404 -0.262"
+      rpy="0 0 0" />
+    <parent
+      link="L_hip_link_yaw" />
+    <child
+      link="L_knee_link_pitch" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-2.845"
+      upper="1.396"
+      effort="180"
+      velocity="15.18" />
+  </joint>
+  <link
+    name="L_ankle_link_pitch">
+    <inertial>
+      <origin
+        xyz="-2E-05 -0.03681 -0.00331"
+        rpy="0 0 0" />
+      <mass
+        value="0.808" />
+      <inertia
+        ixx="0.001534995"
+        ixy="-2.85E-07"
+        ixz="2.31E-07"
+        iyy="0.001586046"
+        iyz="0.000383743"
+        izz="0.000930594" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_ankle_link_pitch.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_ankle_link_pitch.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="L_ankle_pitch_joint"
+    type="revolute">
+    <origin
+      xyz="0 -0.0265 -0.32"
+      rpy="0 0 0" />
+    <parent
+      link="L_knee_link_pitch" />
+    <child
+      link="L_ankle_link_pitch" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-2.025"
+      upper="3.491"
+      effort="36"
+      velocity="9.32" />
+  </joint>
+  <link
+    name="L_ankle_link_yaw">
+    <inertial>
+      <origin
+        xyz="0.00348 0.00433 0.05563"
+        rpy="0 0 0" />
+      <mass
+        value="0.591" />
+      <inertia
+        ixx="0.001004263"
+        ixy="8.892E-06"
+        ixz="-2.0856E-05"
+        iyy="0.000990622"
+        iyz="6.9398E-05"
+        izz="0.000365916" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_ankle_link_yaw.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_ankle_link_yaw.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="L_ankle_yaw_joint"
+    type="revolute">
+    <origin
+      xyz="0 -0.055 0.0385"
+      rpy="0 0 0" />
+    <parent
+      link="L_ankle_link_pitch" />
+    <child
+      link="L_ankle_link_yaw" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-4.294"
+      upper="1.152"
+      effort="36"
+      velocity="9.32" />
+  </joint>
+  <link
+    name="L_ankle_link_RGBD">
+    <inertial>
+      <origin
+        xyz="0.00055 4E-05 0.01369"
+        rpy="0 0 0" />
+      <mass
+        value="0.077" />
+      <inertia
+        ixx="2.787E-06"
+        ixy="6E-09"
+        ixz="1.77E-07"
+        iyy="1.7454E-05"
+        iyz="-1E-08"
+        izz="1.7356E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_ankle_link_RGBD.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://robot_description/meshes/T01/L_ankle_link_RGBD.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="L_ankle_RGBD_joint"
+    type="fixed">
+    <origin
+      xyz="-0.0010009 0.0405 0.023"
+      rpy="0 0 -7.1526E-05" />
+    <parent
+      link="L_ankle_link_yaw" />
+    <child
+      link="L_ankle_link_RGBD" />
+    <axis
+      xyz="0 0 0" />
+  </joint>
+</robot>

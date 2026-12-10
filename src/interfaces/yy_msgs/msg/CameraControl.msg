@@ -1,0 +1,6 @@
+bool enable
+bool publish_depth
+bool publish_color
+bool publish_ir
+bool publish_pointcloud
+bool publish_color_pointcloud

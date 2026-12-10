@@ -1,0 +1,32 @@
+# 动态障碍物测试场景（模板）：用实录 bag 里的真实行人测试局部规划的避障。
+#   bash sim_bringup/tools/obstacle_test.sh sim_bringup/config/scenarios/bag_test02_example.yaml
+# 复制本文件改一份新场景即可；字段说明见 doc/bag仿真.md。
+# 坐标为 world（我们的地图坐标），单位 m、s；改完直接重新运行，不用编译。
+
+start: [12.0, 4.0, -45]      # 起点 x, y, 车头朝向（度，0 朝东，90 朝北）
+goal: [-15.0, 1.0]           # 终点 x, y
+
+publish_rate: 10.0           # 障碍物发布频率，Hz
+robot_stopped_speed: 0.02    # 车速低于此值持续 0.5 s 视为停稳（汇总里统计停车时长用），m/s
+yield_distance: 0.5          # 只对仿真行人有效：离车身小于此距离就停下让车（实录轨迹按录制回放，不让车）
+
+obstacles:
+  # 实录行人：slam_navigation_test_02 里 1 号和 179 号是同一个人（感知中途换了编号），
+  # 沿 y ≈ 0.5～0.7 从 x = 3.2 向东走到 x = 12.2，约 1.3 m/s、7 s，与我们向西行驶的车迎面相遇。
+  - name: 实录·迎面行人
+    bag: bags/slam_navigation_test_02        # bag 目录（相对工程根目录）
+    tracks: [1, 179]                        # 用哪些轨迹（编号见 bag_tracks.sh 的输出），按录制时间连续播放
+    trigger_robot_x_below: 11.0             # 车的 x 小于这个值时开始播放（本路线车先下行再向西，x 逐渐减小）
+    shift: [0.0, 0.0]                       # 整体平移 dx, dy：把轨迹挪到想要的位置
+    time_scale: 0.1                         # 播放速度：0.5 为放慢一倍（人走得慢一半），2 为加快一倍
+
+  # 也可以同时放仿真行人（与 sim_bringup/config/sim_obstacles.yaml 的写法相同），例如：
+  # - name: 挡门行人
+  #   size: [0.5, 0.5, 1.7]
+  #   start: [-12.5, 0.5]
+  #   stop: [-10.0, 0.2]
+  #   speed: 0.6
+  #   trigger_robot_x_below: -5.0
+  #   mode: block_then_return
+  #   hold_after_robot_stopped: 8.0
+  #   max_hold: 30.0

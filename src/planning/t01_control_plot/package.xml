@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>t01_control_plot</name>
+  <version>0.1.0</version>
+  <description>RViz control tracking plots for T01 in simulation and on the robot.</description>
+  <maintainer email="hfun@example.com">hfun</maintainer>
+  <license>Proprietary</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <build_depend>qtbase5-dev</build_depend>
+  <depend>planning_interfaces</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rviz_common</depend>
+  <depend>std_srvs</depend>
+  <depend>visualization_msgs</depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

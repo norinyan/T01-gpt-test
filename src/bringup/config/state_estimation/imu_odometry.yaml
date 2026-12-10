@@ -1,0 +1,13 @@
+# 诊断积分参数；安装旋转由 resource 标定生成，不在配置中重复维护。
+rslidar_imu_odometry:
+  ros__parameters:
+    # 诊断积分输入 sensor_msgs/Imu 话题；不替代主融合定位。
+    imu_topic: /lidar_imu
+    # 诊断积分输出 nav_msgs/Odometry 话题。
+    odom_topic: /state_estimation/rslidar_imu_odom
+    # 里程计输出父坐标系名称。
+    frame_id: odom
+    # 里程计输出的被跟踪传感器坐标系名称。
+    child_frame_id: rslidar_imu_base_link
+    # 输入线加速度的乘法比例；IMU 已为 m/s² 时使用1。
+    linear_acceleration_scale: 1.0

@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="T01_V2">
+  <xacro:arg name="robot_urdf" default=""/>
+  <xacro:arg name="controller_config" default=""/>
+  <xacro:arg name="base_height" default="0"/>
+  <xacro:include filename="$(arg robot_urdf)"/>
+
+  <xacro:property name="height" value="$(arg base_height)"/>
+  <link name="base_footprint"/>
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_footprint"/>
+    <origin xyz="0 0 ${-height}"/>
+  </joint>
+
+  <!-- 低摩擦托球代替实车的俯仰平衡，主轮接触提供牵引力。 -->
+  <xacro:macro name="pitch_support" params="name x">
+    <link name="${name}">
+      <inertial>
+        <mass value="0.01"/>
+        <inertia ixx="0.0000025" ixy="0" ixz="0" iyy="0.0000025" iyz="0" izz="0.0000025"/>
+      </inertial>
+      <collision>
+        <geometry><sphere radius="0.025"/></geometry>
+      </collision>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}"/>
+      <origin xyz="${x} 0 ${-height + 0.026}"/>
+    </joint>
+    <gazebo reference="${name}">
+      <mu1>0.005</mu1>
+      <mu2>0.005</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:pitch_support name="sim_front_support" x="0.17"/>
+  <xacro:pitch_support name="sim_rear_support" x="-0.17"/>
+
+  <xacro:macro name="drive_wheel" params="side">
+    <joint name="wheel_${side}_Joint">
+      <command_interface name="effort"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+      <state_interface name="effort"/>
+    </joint>
+  </xacro:macro>
+  <ros2_control name="T01Drive" type="system">
+    <hardware><plugin>gazebo_ros2_control/GazeboSystem</plugin></hardware>
+    <xacro:drive_wheel side="left"/>
+    <xacro:drive_wheel side="right"/>
+  </ros2_control>
+  <xacro:macro name="tire_contact" params="side">
+    <gazebo reference="${side}_wheel_link">
+      <!-- 圆柱碰撞体的局部 Z 沿轮轴。侧向摩擦低于滚动方向。 -->
+      <fdir1>0 0 1</fdir1>
+      <mu1>0.45</mu1>
+      <mu2>0.90</mu2>
+      <kp>250000</kp>
+      <kd>1100</kd>
+      <minDepth>0.001</minDepth>
+      <maxVel>0.25</maxVel>
+    </gazebo>
+  </xacro:macro>
+  <xacro:tire_contact side="left"/>
+  <xacro:tire_contact side="right"/>
+  <gazebo>
+    <plugin name="gazebo_ros2_control" filename="libgazebo_ros2_control.so">
+      <parameters>$(arg controller_config)</parameters>
+    </plugin>
+  </gazebo>
+</robot>

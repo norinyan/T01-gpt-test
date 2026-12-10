@@ -1,0 +1,94 @@
+# Hfun 验证沿用上游的静态地图匹配/标记清除；动态表示地图之外的新增障碍，不判断运动速度。
+# 默认共用定位地图 locmaps/；需独立选择时在 ros__parameters 填 map_file（相对 resource）。
+perception_3d:
+  ros__parameters:
+    # 障碍点、框和参考地图的统一输出坐标系；必须与定位地图一致。
+    global_frame: world
+    # 机器人机体坐标系；车身范围和传统高度窗以此为准。
+    robot_base_frame: base_link
+    # 障碍图传播的距离上限，m；较大值不等于激光实际探测距离。
+    max_obstacle_distance: 9999.0
+    # 机器人内切半径，m；用于上游障碍代价，不替代 planning 的车体碰撞模型。
+    inscribed_radius: 0.25
+    # 障碍膨胀代价随距离的衰减系数，无量纲；越大衰减越快。
+    inflation_descending_rate: 2.0
+    # 障碍代价膨胀半径，m；不改变发布的实测障碍框尺寸。
+    inflation_radius: 0.5
+    # 上游用定时器消费最新帧；20 ms 检查一次，避免 10 Hz 同周期造成近 100 ms 相位等待。
+    sensors_collected_frequency: 50.0
+    # 障碍距离图发布频率，Hz；0 关闭该调试输出。
+    dgraph_publish_frequency: 0.0
+    # 按顺序加载的感知插件名；每个名称须有对应的 plugin 类配置。
+    plugins: [map, lidar]
+    map:
+      # pluginlib 插件类型；须与已编译导出的类名完全一致。
+      plugin: perception_3d::StaticLayer
+      # 静态参考地图 PointCloud2 话题；与定位使用相同世界坐标。
+      map_topic: /perception_3d/reference_map
+      # 地面参考地图 PointCloud2 话题；供地面覆盖和地图图层查询。
+      ground_topic: /perception_3d/reference_ground
+      # true 仅提供局部观测；false 执行该插件的全局标记/清除流程。
+      is_local_planner: false
+      # 启用持续地图更新；false 使用启动时的参考地图。
+      support.mapping_mode: false
+      # 本次只验证障碍物，不重复生成路径规划静态图或地面边缘权重。
+      support.enable_edge_detection: false
+      # 启用静态地面距离图构建；只验证障碍时可关闭。
+      support.generate_static_graph: false
+    lidar:
+      # pluginlib 插件类型；须与已编译导出的类名完全一致。
+      plugin: perception_3d::MultiLayerSpinningLidar
+      # 传感器输入话题；消息类型由该插件或节点定义。
+      topic: /lio/cloud_world
+      # Airy 原始轴向与上游的 Z 朝上假设不同；此虚拟坐标系保留实际雷达原点。
+      sensor_frame: perception_lidar_level
+      # 有效竖直视场上界，度；相对传感器参考系水平面。
+      vertical_FOV_top: 90.0
+      # 有效竖直视场下界，度；向下为负。
+      vertical_FOV_bottom: -90.0
+      # 正向水平有效扇区起角，度；与 positive_end 配对。
+      scan_effective_positive_start: 0.0
+      # 正向水平有效扇区终角，度。
+      scan_effective_positive_end: 180.0
+      # 负向水平有效扇区起角，度；与 negative_end 配对。
+      scan_effective_negative_start: 0.0
+      # 负向水平有效扇区终角，度。
+      scan_effective_negative_end: -180.0
+      # 欧式聚类邻点距离，m；过大易合并相邻物体，过小易碎裂。
+      euclidean_cluster_extraction_tolerance: 0.3
+      # 聚类提取阶段最少点数；使用预降采样后的点数。
+      euclidean_cluster_extraction_min_cluster_size: 4
+      # 最终接收一个障碍簇所需的最少有效点数。
+      euclidean_cluster_minimum_accepted_size: 10
+      # 上游障碍标记图的水平网格边长，m；不代替输入点云体素大小。
+      xy_resolution: 0.2
+      # 上游障碍标记图的竖直网格高度，m。
+      height_resolution: 0.2
+      # 传统模式下相对 robot_base_frame 的最低高度，m；启用 footprint 后不使用此下限。
+      marking_minimum_height: 0.15
+      # 启动入口按车型覆盖：PA002 使用 true，其他车型保留上面的 base_link 高度下限。
+      use_footprint_height: false
+      # 支撑面以上的最低障碍高度，m；仅 use_footprint_height=true 时生效。
+      minimum_height_above_footprint: 0.20
+      # 相对 robot_base_frame 的最高保留高度，m；使用 footprint 时也保留原上界语义。
+      marking_height: 1.8
+      # 相对机体的 X/Y 裁剪半宽，m；每个轴保留正负该范围。
+      perception_window_size: 8.0
+      # 簇内与静态地图匹配的点数比例阈值，0～1；超过阈值归为静态。
+      segmentation_ignore_ratio: 0.5
+      # 判断测点与静态地图重合的搜索半径，m。
+      map_match_distance: 0.2
+      # 观测按采样时间最多保留 3 s；过期仍发布无效状态，不改写采样时间戳。
+      max_observation_age_sec: 3.0
+      input_voxel_leaf_size: 0.10   # 自身/范围过滤后、聚类前预降采样，保留实际命中点。
+      output_voxel_leaf_size: 0.15  # 只发布当前活动体素，静态/新增障碍话题保持原名称。
+      # true 仅提供局部观测；false 执行该插件的全局标记/清除流程。
+      is_local_planner: false
+      # 传感器期望更新间隔，s；用于图层当前性检查。
+      expected_sensor_time: 0.1
+      # 单帧 Airy 点数充足，关闭原扫描雷达示例的 8 帧拼接。
+      stitcher_num: 0
+      # 是否创建上游全局标记图的 RViz 调试输出。
+      pub_gbl_marking_for_visualization: false
+      # 上游全局标记图调试发布频率，Hz；仅启用其显示开关时使用。
+      pub_gbl_marking_frequency: 1.0

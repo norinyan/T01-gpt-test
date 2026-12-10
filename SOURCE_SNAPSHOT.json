@@ -1,0 +1,58 @@
+{
+  "snapshot_date": "2026-12-10",
+  "content": "Current working-tree files, including uncommitted source changes. Git histories and private remotes are not included.",
+  "sources": [
+    {
+      "path": ".",
+      "base_commit": "c1ef380e23489b24fda10196af08fc23bfaaa6a2",
+      "branch": "yanfg-sim-navigation",
+      "has_uncommitted_changes": true
+    },
+    {
+      "path": "src/planning",
+      "base_commit": "9602fa6990f29a6aa31108bed38e950668a4d4ac",
+      "branch": "wheelmode",
+      "has_uncommitted_changes": true
+    },
+    {
+      "path": "src/interfaces",
+      "base_commit": "d1b9003acbc817706c2ad638e2ac55d720bfaeb7",
+      "branch": "wheelmode",
+      "has_uncommitted_changes": true
+    },
+    {
+      "path": "src/bringup",
+      "base_commit": "6b78a263ddcd30abfff05170115f99f96594cee9",
+      "branch": "t01-control-plot",
+      "has_uncommitted_changes": true
+    },
+    {
+      "path": "src/robot",
+      "base_commit": "f3b7ea369cce68a93e67a4727778c8c11e29ad1c",
+      "branch": "main",
+      "has_uncommitted_changes": false
+    },
+    {
+      "path": "tools",
+      "base_commit": "6bc90a608681fb5a8dea31becbd1758793a1b9f7",
+      "branch": "Yanfg-planning",
+      "has_uncommitted_changes": false
+    }
+  ],
+  "excluded": [
+    "bags/",
+    "work/",
+    "sim_ws/",
+    "docker/hfun_docker/",
+    "resource/calibration/",
+    "resource/locmaps/",
+    "resource/models/",
+    "resource/pncmaps/",
+    "resource/scan_context/",
+    "resource/visualmaps/",
+    "doc/*.csv",
+    ".vscode/",
+    "**/.git/",
+    "**/__pycache__/"
+  ]
+}

@@ -1,0 +1,97 @@
+# RViz显示配置；同名属性在后续显示项中的单位和含义相同，仅首次出现处注释。
+# 与 perception_3d 一样使用 world 系 PointCloud2；显示的是接触点而非虚构物体体积。
+# RViz面板列表，属于界面布局。
+Panels:
+  # RViz 插件类型；需安装对应显示/工具插件。
+  - Class: rviz_common/Displays
+    # 显示项、面板或工具的界面名称，可自由命名。
+    Name: Displays
+Visualization Manager:
+  Global Options:
+    # 所有三维显示变换到的固定坐标系，必须与地图和障碍输出一致。
+    Fixed Frame: world
+    # RViz渲染频率上限，Hz；不是感知输出频率。
+    Frame Rate: 15
+    # 三维视窗背景 RGB，分量范围0～255。
+    Background Color: 20; 20; 25
+  # 显示项列表；这里只影响RViz订阅和绘制，不配置算法节点。
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      # 该显示项是否订阅并绘制；打开图像显示会触发按需生成叠加图。
+      Enabled: true
+      # 网格单元边长，m。
+      Cell Size: 1
+      # 网格平面沿每轴的单元数量。
+      Plane Cell Count: 20
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Deskewed LiDAR
+      Enabled: true
+      # 点云位置字段解释方式；XYZ读取x/y/z，不改变实测位置。
+      Position Transformer: XYZ
+      # 点云着色依据：FlatColor固定颜色，Intensity强度等。
+      Color Transformer: FlatColor
+      # 固定 RGB 颜色，分量范围0～255。
+      Color: 120; 120; 120
+      # 点云点大小，像素；较大会增大显示覆盖范围。
+      Size (Pixels): 2
+      # 点云或路径的显示样式；仅改变渲染。
+      Style: Points
+      # 点云显示保留时间，s；0只保留当前消息，较大会产生历史叠影。
+      Decay Time: 0.5
+      Topic:
+        # 所在属性的实际取值；Topic下为话题名，其他位置按对应插件解释。
+        Value: /lio/cloud_world
+        # ROS订阅队列深度，条；较大可缓存更多历史消息。
+        Depth: 1
+        # 订阅可靠性；Best Effort可匹配传感器最佳努力输出，Reliable要求可靠发布。
+        Reliability Policy: Best Effort
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Visual dynamic obstacle contacts
+      Enabled: false
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Color: 255; 180; 25
+      Size (Pixels): 8
+      Style: Points
+      Decay Time: 0
+      Topic:
+        Value: /visual_obstacles/dynamic_points
+        Depth: 1
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Visual obstacle boxes and range
+      Enabled: true
+      Topic:
+        Value: /visual_obstacles/markers
+        Depth: 1
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Ground fit inliers
+      Enabled: false
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Color: 60; 200; 80
+      Size (Pixels): 3
+      Style: Points
+      Decay Time: 0.5
+      Topic:
+        Value: /visual_obstacles/ground
+        Depth: 1
+        Reliability Policy: Reliable
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      # 轨道相机跟随的TF目标坐标系。
+      Target Frame: base_link
+      # 轨道相机到焦点的距离，m。
+      Distance: 10
+      # 当前轨道视图的俯仰角，rad。
+      Pitch: 0.8
+      # 当前轨道视图的偏航角，rad。
+      Yaw: 0.6
+Window Geometry:
+  # 窗口宽度，像素；不表示机器人或障碍尺寸。
+  Width: 1400
+  # 窗口高度，像素；不表示障碍物高度。
+  Height: 850

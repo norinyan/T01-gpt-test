@@ -1,0 +1,94 @@
+navigation_voice:
+  ros__parameters:
+    # 对齐车上patchd_io SDK音频服务及yy_msgs/srv/AudioService类型。
+    service_name: /audioService
+    # 音频请求来源标识字符串，供 SDK 仲裁和日志区分。
+    request_source: NavigationVoice
+    # 音频优先级，整数0～100；沿用 SDK 的优先级仲裁规则。
+    priority: 10
+    # 单位秒；仅接收1Hz健康/全局摘要及5Hz局部摘要。
+    check_period: 0.2
+    # 摘要状态及曾收到的视觉 health 的有效期，s。
+    status_timeout: 2.5
+    # 导航自检就绪条件需要连续保持的时间，s。
+    ready_hold: 2.0
+    # 动态障碍影响参考走廊后，等待让行播报的确认时间，s。
+    obstacle_hold: 0.5
+    # 已停稳且无安全可执行轨迹后，确认路线堵塞的时间，s。
+    blocked_hold: 2.0
+    # 连续确认障碍清除后，允许下一轮障碍播报的时间，s。
+    clear_hold: 1.0
+    # 持续障碍播报/被拒绝事件重试的最小间隔，s。
+    obstacle_repeat_interval: 15.0
+    # 等待 SDK 受理结果的最长时间，s；超时不阻塞导航。
+    request_timeout: 2.0
+    # 本语音节点任意两次请求之间的最小间隔，s。
+    minimum_request_interval: 3.0
+    # 只在实际重建及验证保存成功时播报；命中缓存不播报。
+    engine_build_voice:
+      # 是否在实际构建开始、验证保存成功后播报；缓存命中不播。
+      enabled: true
+    # 沿用本节点，状态稳定且发生变化时播一次；关闭不影响原有导航语音。
+    visual_health:
+      # 是否播报视觉障碍物就绪/故障/恢复；旧配置缺失时默认关闭。
+      enabled: true
+      # 视觉健康摘要话题，robot_interfaces/RobotHealth。
+      topic: /visual_obstacles/health
+      # 视觉状态及原因需持续稳定的时间，s；相同原因不逐帧重播。
+      hold_sec: 2.0
+    # 空文案表示关闭该事件，不会调用服务端的“停止所有音频”。
+    texts:
+      ready: "机器人自检完毕，可以开始导航"
+      yield: "请让一下谢谢"
+      blocked: "我的路线被遮挡了"
+      arrived: "到达导航点"
+      engine_building: "正在构建engine文件,请等待."
+      engine_built: "engine文件已经构建完毕."
+      visual_ready: "视觉障碍物感知已就绪"
+      visual_error_prefix: "视觉障碍物感知异常，"
+      visual_left: "左侧相机"
+      visual_right: "右侧相机"
+      visual_both: "左右相机"
+      visual_errors:
+        calibration_unavailable: "标定参数加载失败"
+        local_ground_fit_rejected: "地面检测失败"
+        no_cloud_input: "未收到定位点云"
+        stale_cloud: "定位点云超时"
+        stale_ground: "地面数据超时"
+        ground_timeout: "地面数据不可用"
+        cloud_tf_unavailable: "点云坐标变换不可用"
+        image_tf_unavailable: "图像时刻的坐标变换不可用"
+        detection_timeout: ""
+        stale_detection_input: ""
+        stale_detection: ""
+        non_monotonic_detection: ""
+        insufficient_camera_ground_overlap: ""
+        calibration_frame_or_size_mismatch: ""
+        mask_header_mismatch: ""
+        invalid_mask: ""
+        insufficient_contact_mask: ""
+        bottom_clipped: ""
+        range_or_uncertainty_rejected: ""
+        bounding_box_unobservable: ""
+        object_budget_exceeded: ""
+        processing_error: ""
+        clock_reset: ""
+        partial_size: ""
+        # detection_timeout: "检测数据超时"
+        # stale_detection_input: "检测数据时间异常"
+        # stale_detection: "检测数据过期"
+        # non_monotonic_detection: "检测时间戳重复或回退"
+        # insufficient_camera_ground_overlap: "与激光地面的共视支持不足"
+        # calibration_frame_or_size_mismatch: "图像坐标系或尺寸与标定不符"
+        # mask_header_mismatch: "实例掩码与原图不匹配"
+        # invalid_mask: "实例掩码无效"
+        # insufficient_contact_mask: "目标接地点不完整"
+        # bottom_clipped: "目标底部被画面截断"
+        # range_or_uncertainty_rejected: "目标测距条件不满足"
+        # bounding_box_unobservable: "目标包围框无法测量"
+        # object_budget_exceeded: "目标数量超过处理上限"
+        # processing_error: "处理发生异常"
+        # clock_reset: "回放时间发生跳转"
+        # partial_size: "目标尺寸不完整"
+        heartbeat_timeout: "健康状态超时"
+        unknown: "状态异常，请检查健康信息"

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- 由 ground.pcd、obstacles.pcd 生成（生成脚本未保留），请勿手改 -->
+<sdf version="1.6">
+  <model name="nav_map">
+    <static>true</static>
+    <link name="map">
+      <visual name="ground">
+        <geometry><mesh><uri>model://nav_map/meshes/ground.stl</uri></mesh></geometry>
+        <material><ambient>0.55 0.62 0.57 1</ambient><diffuse>0.62 0.70 0.64 1</diffuse></material>
+      </visual>
+      <visual name="obstacles">
+        <geometry><mesh><uri>model://nav_map/meshes/obstacles.stl</uri></mesh></geometry>
+        <material><ambient>0.70 0.66 0.62 1</ambient><diffuse>0.80 0.76 0.72 1</diffuse></material>
+      </visual>
+    </link>
+  </model>
+</sdf>

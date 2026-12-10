@@ -1,0 +1,2 @@
+# 兼容旧目录的空占位；当前节点不读取此文件，也不在此重复维护参数。
+# 车型参数见 planning/robot.yaml，关节反馈见 robot/joint_tf.yaml。

@@ -1,0 +1,279 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+    Help Height: 0
+    Property Tree Widget:
+      Expanded: ~
+      Splitter Ratio: 0.55
+  - Class: rviz_common/Views
+    Name: Views
+    Expanded: ~
+    Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 80
+      Reference Frame: <Fixed Frame>
+      Offset: {X: -14, Y: 4, Z: -1.2}
+      Color: 160; 160; 164
+      Alpha: 0.3
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 规划地图 /planning/map
+      Enabled: true
+      Topic:
+        Value: /planning/map
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color Transformer: RGB8
+      Style: Boxes
+      Size (m): 0.1
+      Alpha: 0.5
+      Decay Time: 0
+      Position Transformer: XYZ
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Name: 可停车区域 /planning/parking_area
+      Enabled: true
+      Topic:
+        Value: /planning/parking_area
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Namespaces:
+        parking_area: true
+      Value: true
+    - Class: rviz_default_plugins/Path
+      Name: 全局路径 /planning/global_path
+      Enabled: true
+      Topic:
+        Value: /planning/global_path
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Line Style: Billboards
+      Line Width: 0.08
+      Color: 255; 215; 0
+      Offset: {X: 0, Y: 0, Z: 0.1}
+      Buffer Length: 1
+      Alpha: 1
+      Pose Style: None
+      Value: true
+    - Class: rviz_default_plugins/Path
+      Name: 局部轨迹 /planning/local_trajectory
+      Enabled: true
+      Topic:
+        Value: /planning/local_trajectory
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Line Style: Billboards
+      Line Width: 0.10
+      Color: 255; 105; 180
+      Offset: {X: 0, Y: 0, Z: 0.2}
+      Buffer Length: 1
+      Alpha: 1
+      Pose Style: None
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Tracking Paths
+      Enabled: true
+      Topic:
+        Value: /sim/tracking_debug/markers
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/MarkerArray
+      Name: 局部避让的实时障碍（红=动态框 橙=静态点） /planning/local_obstacles
+      Enabled: true
+      Topic:
+        Value: /planning/local_obstacles
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/MarkerArray
+      Name: 场景障碍物（真实位置） /sim/obstacles
+      Enabled: true
+      Topic:
+        Value: /sim/obstacles
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 感知·静态点（含地图墙体） /map_builder/static_clusters_above_ground
+      Enabled: false
+      Topic:
+        Value: /map_builder/static_clusters_above_ground
+        Depth: 1
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color Transformer: FlatColor
+      Color: 240; 200; 40
+      Style: Boxes
+      Size (m): 0.1
+      Alpha: 0.6
+      Decay Time: 0
+      Position Transformer: XYZ
+      Value: false
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 感知·动态点 /map_builder/dynamic_clusters_above_ground
+      Enabled: true
+      Topic:
+        Value: /map_builder/dynamic_clusters_above_ground
+        Depth: 1
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color Transformer: FlatColor
+      Color: 230; 30; 30
+      Style: Boxes
+      Size (m): 0.1
+      Alpha: 0.8
+      Decay Time: 0
+      Position Transformer: XYZ
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 地图·地面
+      Enabled: false
+      Topic:
+        Value: /sim/map/ground
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color Transformer: RGB8
+      Style: Boxes
+      Size (m): 0.1
+      Alpha: 0.6
+      Decay Time: 0
+      Position Transformer: XYZ
+      Value: false
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 地图·障碍物
+      Enabled: true
+      Topic:
+        Value: /sim/map/obstacles
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Color Transformer: RGB8
+      Style: Boxes
+      Size (m): 0.05
+      Alpha: 1
+      Decay Time: 0
+      Position Transformer: XYZ
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 雷达 /lidar_rawdata
+      Enabled: true
+      Topic:
+        Value: /lidar_rawdata
+        Depth: 5
+        Durability Policy: Volatile
+        Reliability Policy: Best Effort
+        History Policy: Keep Last
+      Color Transformer: FlatColor
+      Color: 47; 107; 216
+      Style: Points
+      Size (Pixels): 2
+      Alpha: 1
+      Decay Time: 0
+      Position Transformer: XYZ
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: 车辆
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Depth: 1
+        Durability Policy: Transient Local
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Alpha: 1
+      Visual Enabled: true
+      Collision Enabled: false
+      Value: true
+    - Class: rviz_default_plugins/Odometry
+      Name: 定位 /robot/odom
+      Enabled: true
+      Topic:
+        Value: /robot/odom
+        Depth: 10
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+        History Policy: Keep Last
+      Keep: 1
+      Position Tolerance: 0.1
+      Angle Tolerance: 0.1
+      Shape:
+        Value: Arrow
+        Color: 255; 170; 0
+        Alpha: 1
+        Shaft Length: 0.4
+        Shaft Radius: 0.03
+        Head Length: 0.12
+        Head Radius: 0.07
+      Covariance:
+        Value: false
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+      Show Names: true
+      Marker Scale: 0.5
+      Value: false
+  Enabled: true
+  Global Options:
+    Background Color: 236; 239; 242
+    Fixed Frame: world
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
+    - Class: rviz_default_plugins/Measure
+    - Class: sim_bringup/TrackingDebug
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Name: Current View
+      Target Frame: base_link
+      Distance: 14
+      Pitch: 0.75
+      Yaw: 3.6
+      Focal Point: {X: 0, Y: 0, Z: 0}
+      Focal Shape Size: 0.05
+      Focal Shape Fixed Size: true
+      Near Clip Distance: 0.01
+      Value: Orbit (rviz)
+    Saved: ~
+Window Geometry:
+  Width: 1600
+  Height: 950
+  Displays:
+    collapsed: false
+  Views:
+    collapsed: true

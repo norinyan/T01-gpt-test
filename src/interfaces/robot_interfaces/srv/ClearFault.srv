@@ -1,0 +1,4 @@
+string fault_code
+---
+bool success
+string message

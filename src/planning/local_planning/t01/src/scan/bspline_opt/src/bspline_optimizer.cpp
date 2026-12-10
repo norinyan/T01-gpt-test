@@ -1,0 +1,1124 @@
+// Ported from wuyi2121/SCAN-Planner main @ 348e8a590a50a5a6bbab8d8c6dcfd171f009be26. See ../NOTICE.
+#include "bspline_opt/bspline_optimizer.h"
+#include "bspline_opt/differential_curve_cost.h"
+#include <algorithm>
+#include <cmath>
+// using namespace std;
+
+namespace scan_reference
+{
+
+  void BsplineOptimizer::setParam(scan_bridge::NodeHandle &nh)
+  {
+    nh.param("optimization/lambda_smooth", lambda1_, -1.0);
+    nh.param("optimization/lambda_collision", lambda2_, -1.0);
+    nh.param("optimization/lambda_fitness", lambda4_, -1.0);
+    nh.param("optimization/lambda_route", route_weight_, 0.0);
+
+    nh.param("optimization/dist0", dist0_, -1.0);
+
+    nh.param("optimization/order", order_, 3);
+    nh.param("optimization/spatial", spatial_, false);
+  }
+
+  void BsplineOptimizer::setEnvironment(const ReferenceScanGrid::Ptr &env)
+  {
+    this->grid_map_ = env;
+  }
+
+  double BsplineOptimizer::estimateSegmentYaw(const Eigen::Vector3d &from, const Eigen::Vector3d &to) const
+  {
+    Eigen::Vector2d diff(to(0) - from(0), to(1) - from(1));
+    if (diff.squaredNorm() < 1e-8)
+      return 0.0;
+    return std::atan2(diff(1), diff(0));
+  }
+
+  double BsplineOptimizer::estimateControlPointYaw(const Eigen::MatrixXd &q, int id) const
+  {
+    if (q.cols() <= 1)
+      return 0.0;
+
+    int prev_id = std::max(0, id - 1);
+    int next_id = std::min(static_cast<int>(q.cols()) - 1, id + 1);
+    return estimateSegmentYaw(q.col(prev_id), q.col(next_id));
+  }
+
+  double BsplineOptimizer::controlPointTime(double id) const
+  {
+    // For a uniform cubic spline, control point 1 is centred at time zero.
+    return std::clamp(id-1.,0.,std::max(0.,double(cps_.size-order_)))*bspline_interval_;
+  }
+
+  void BsplineOptimizer::setControlPoints(const Eigen::MatrixXd &points)
+  {
+    cps_.points = points;
+  }
+
+  void BsplineOptimizer::setBsplineInterval(const double &ts) { bspline_interval_ = ts; }
+
+  /* This function is very similar to check_collision_and_rebound(). 
+   * It was written separately, just because I did it once and it has been running stably since March 2020.
+   * But I will merge then someday.*/
+  std::vector<std::vector<Eigen::Vector3d>> BsplineOptimizer::initControlPoints(Eigen::MatrixXd &init_points, bool flag_first_init /*= true*/)
+  {
+
+    if (flag_first_init)
+    {
+      cps_.clearance = dist0_;
+      cps_.resize(init_points.cols());
+      cps_.points = init_points;
+    }
+
+    /*** Segment the initial trajectory according to obstacles ***/
+    constexpr int ENOUGH_INTERVAL = 2;
+    int in_id = -1, out_id = -1;
+    vector<std::pair<int, int>> segment_ids;
+    int same_occ_state_times = ENOUGH_INTERVAL + 1;
+    bool occ, last_occ = false;
+    bool flag_got_start = false, flag_got_end = false, flag_got_end_maybe = false;
+    int i_end = (int)init_points.cols() - order_ - ((int)init_points.cols() - 2 * order_) / 3; // only check closed 2/3 points.
+    // The pinned target is the penultimate control point. An interval can
+    // remain occupied through the last movable control and exit only there.
+    const int last_edge = int(init_points.cols()) - 2;
+    for (int i = order_; i <= last_edge; ++i)
+    {
+      // Finish any collision interval opened in the checked prefix. Dropping
+      // its free exit at the 2/3 boundary used to leave zero rebound gradients.
+      if (i > i_end && !flag_got_start)
+        break;
+      scan_bridge::checkBudget();
+      const int samples = std::max(1, int(std::ceil((init_points.col(i) - init_points.col(i - 1)).norm() /
+                                                   (grid_map_->getResolution() * .5))));
+      for (int sample = 0; sample <= samples; ++sample)
+      {
+        const double a = 1.0 - double(sample) / samples;
+        Eigen::Vector3d sample_pt = a * init_points.col(i - 1) + (1 - a) * init_points.col(i);
+        double sample_yaw = estimateSegmentYaw(init_points.col(i - 1), init_points.col(i));
+        occ = grid_map_->getInflateOccupancyAt(sample_pt, sample_yaw,controlPointTime(i-a));
+        // cout << setprecision(5);
+        // cout << (a * init_points.col(i-1) + (1-a) * init_points.col(i)).transpose() << " occ1=" << occ << endl;
+
+        if (occ && !last_occ)
+        {
+          if (same_occ_state_times > ENOUGH_INTERVAL || i == order_)
+          {
+            in_id = i - 1;
+            flag_got_start = true;
+          }
+          same_occ_state_times = 0;
+          flag_got_end_maybe = false; // terminate in advance
+        }
+        else if (!occ && last_occ)
+        {
+          out_id = i;
+          flag_got_end_maybe = true;
+          same_occ_state_times = 0;
+        }
+        else
+        {
+          ++same_occ_state_times;
+        }
+
+        if (flag_got_end_maybe && (same_occ_state_times > ENOUGH_INTERVAL || (i == last_edge && sample == samples)))
+        {
+          flag_got_end_maybe = false;
+          flag_got_end = true;
+        }
+
+        last_occ = occ;
+
+        if (flag_got_start && flag_got_end)
+        {
+          flag_got_start = false;
+          flag_got_end = false;
+          if (in_id >= 0 && out_id >= in_id && out_id < init_points.cols())
+            segment_ids.push_back(std::pair<int, int>(in_id, out_id));
+          else
+            ROS_WARN("Skip invalid collision segment: in_id=%d, out_id=%d.", in_id, out_id);
+        }
+      }
+    }
+
+    /*** a star search ***/
+    vector<vector<Eigen::Vector3d>> a_star_paths;
+    for (size_t i = 0; i < segment_ids.size(); ++i)
+    {
+      //cout << "in=" << in.transpose() << " out=" << out.transpose() << endl;
+      Eigen::Vector3d in(init_points.col(segment_ids[i].first)), out(init_points.col(segment_ids[i].second));
+      REFERENCE_SCAN_ASTAR_RET ret = a_star_->AstarSearch(grid_map_->getResolution(), in, out);
+      if (ret == REFERENCE_SCAN_ASTAR_RET::SUCCESS)
+      {
+        vector<Eigen::Vector3d> path = a_star_->getPath();
+        if (path.size() < 2)
+        {
+          ROS_WARN("a star path has less than 2 points, force return!");
+          return a_star_paths;
+        }
+        a_star_paths.push_back(path);
+      }
+      else
+      {
+        ROS_ERROR("a star error, force return!");
+        return a_star_paths;
+      }
+    }
+
+    /*** calculate bounds ***/
+    int id_low_bound, id_up_bound;
+    vector<std::pair<int, int>> bounds(segment_ids.size());
+    for (size_t i = 0; i < segment_ids.size(); i++)
+    {
+
+      if (i == 0) // first segment
+      {
+        id_low_bound = order_;
+        if (segment_ids.size() > 1)
+        {
+          id_up_bound = (int)(((segment_ids[0].second + segment_ids[1].first) - 1.0f) / 2); // id_up_bound : -1.0f fix()
+        }
+        else
+        {
+          id_up_bound = init_points.cols() - order_ - 1;
+        }
+      }
+      else if (i == segment_ids.size() - 1) // last segment, i != 0 here
+      {
+        id_low_bound = (int)(((segment_ids[i].first + segment_ids[i - 1].second) + 1.0f) / 2); // id_low_bound : +1.0f ceil()
+        id_up_bound = init_points.cols() - order_ - 1;
+      }
+      else
+      {
+        id_low_bound = (int)(((segment_ids[i].first + segment_ids[i - 1].second) + 1.0f) / 2); // id_low_bound : +1.0f ceil()
+        id_up_bound = (int)(((segment_ids[i].second + segment_ids[i + 1].first) - 1.0f) / 2);  // id_up_bound : -1.0f fix()
+      }
+
+      bounds[i] = std::pair<int, int>(id_low_bound, id_up_bound);
+    }
+
+    // cout << "+++++++++" << endl;
+    // for ( int j=0; j<bounds.size(); ++j )
+    // {
+    //   cout << bounds[j].first << "  " << bounds[j].second << endl;
+    // }
+
+    /*** Adjust segment length ***/
+    vector<std::pair<int, int>> final_segment_ids(segment_ids.size());
+    constexpr double MINIMUM_PERCENT = 0.0; // Each segment is guaranteed to have sufficient points to generate sufficient thrust
+    int minimum_points = round(init_points.cols() * MINIMUM_PERCENT), num_points;
+    for (size_t i = 0; i < segment_ids.size(); i++)
+    {
+      /*** Adjust segment length ***/
+      num_points = segment_ids[i].second - segment_ids[i].first + 1;
+      //cout << "i = " << i << " first = " << segment_ids[i].first << " second = " << segment_ids[i].second << endl;
+      if (num_points < minimum_points)
+      {
+        double add_points_each_side = (int)(((minimum_points - num_points) + 1.0f) / 2);
+
+        final_segment_ids[i].first = segment_ids[i].first - add_points_each_side >= bounds[i].first ? segment_ids[i].first - add_points_each_side : bounds[i].first;
+
+        final_segment_ids[i].second = segment_ids[i].second + add_points_each_side <= bounds[i].second ? segment_ids[i].second + add_points_each_side : bounds[i].second;
+      }
+      else
+      {
+        final_segment_ids[i].first = segment_ids[i].first;
+        final_segment_ids[i].second = segment_ids[i].second;
+      }
+
+      //cout << "final:" << "i = " << i << " first = " << final_segment_ids[i].first << " second = " << final_segment_ids[i].second << endl;
+    }
+
+    /*** Assign data to each segment ***/
+    for (size_t i = 0; i < segment_ids.size(); i++)
+    {
+      if (i >= a_star_paths.size() || a_star_paths[i].size() < 2)
+      {
+        ROS_WARN("Skip invalid A-star path while assigning control point directions.");
+        continue;
+      }
+
+      // step 1
+      for (int j = final_segment_ids[i].first; j <= final_segment_ids[i].second; ++j)
+        cps_.flag_temp[j] = false;
+
+      // step 2
+      int got_intersection_id = -1;
+      for (int j = segment_ids[i].first + 1; j < segment_ids[i].second; ++j)
+      {
+        Eigen::Vector3d ctrl_pts_law(cps_.points.col(j + 1) - cps_.points.col(j - 1)), intersection_point=Eigen::Vector3d::Zero();
+        int Astar_id = a_star_paths[i].size() / 2, last_Astar_id; // Let "Astar_id = id_of_the_most_far_away_Astar_point" will be better, but it needs more computation
+        double val = (a_star_paths[i][Astar_id] - cps_.points.col(j)).dot(ctrl_pts_law), last_val = val;
+        while (Astar_id >= 0 && Astar_id < (int)a_star_paths[i].size())
+        {
+          last_Astar_id = Astar_id;
+
+          if (val >= 0)
+            --Astar_id;
+          else
+            ++Astar_id;
+
+          if (Astar_id < 0 || Astar_id >= (int)a_star_paths[i].size())
+            break;
+
+          val = (a_star_paths[i][Astar_id] - cps_.points.col(j)).dot(ctrl_pts_law);
+
+          if (val * last_val <= 0 && (abs(val) > 0 || abs(last_val) > 0)) // val = last_val = 0.0 is not allowed
+          {
+            const double denom = ctrl_pts_law.dot(a_star_paths[i][Astar_id] - a_star_paths[i][last_Astar_id]);
+            if (std::abs(denom) < 1e-8)
+              break;
+
+            intersection_point =
+                a_star_paths[i][Astar_id] +
+                ((a_star_paths[i][Astar_id] - a_star_paths[i][last_Astar_id]) *
+                 (ctrl_pts_law.dot(cps_.points.col(j) - a_star_paths[i][Astar_id]) / denom) // = t
+                );
+
+            //cout << "i=" << i << " j=" << j << " Astar_id=" << Astar_id << " last_Astar_id=" << last_Astar_id << " intersection_point = " << intersection_point.transpose() << endl;
+
+            got_intersection_id = j;
+            break;
+          }
+        }
+
+        if (got_intersection_id >= 0)
+        {
+          cps_.flag_temp[j] = true;
+          double length = (intersection_point - cps_.points.col(j)).norm();
+          if (length > 1e-5)
+          {
+            for (double a = length; a >= 0.0; a -= grid_map_->getResolution())
+            {
+              Eigen::Vector3d sample_pt = (a / length) * intersection_point + (1 - a / length) * cps_.points.col(j);
+              double sample_yaw = estimateControlPointYaw(cps_.points, j);
+              occ = grid_map_->getInflateOccupancyAt(sample_pt, sample_yaw,controlPointTime(j));
+
+              if (occ || a < grid_map_->getResolution())
+              {
+                if (occ)
+                  a += grid_map_->getResolution();
+                cps_.base_point[j].push_back((a / length) * intersection_point + (1 - a / length) * cps_.points.col(j));
+                cps_.direction[j].push_back((intersection_point - cps_.points.col(j)).normalized());
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      /* Corner case: the segment length is too short. Here the control points may outside the A* path, leading to opposite gradient direction. So I have to take special care of it */
+      if (segment_ids[i].second - segment_ids[i].first == 1)
+      {
+        Eigen::Vector3d ctrl_pts_law(cps_.points.col(segment_ids[i].second) - cps_.points.col(segment_ids[i].first)), intersection_point=Eigen::Vector3d::Zero();
+        Eigen::Vector3d middle_point = (cps_.points.col(segment_ids[i].second) + cps_.points.col(segment_ids[i].first)) / 2;
+        int Astar_id = a_star_paths[i].size() / 2, last_Astar_id; // Let "Astar_id = id_of_the_most_far_away_Astar_point" will be better, but it needs more computation
+        double val = (a_star_paths[i][Astar_id] - middle_point).dot(ctrl_pts_law), last_val = val;
+        while (Astar_id >= 0 && Astar_id < (int)a_star_paths[i].size())
+        {
+          last_Astar_id = Astar_id;
+
+          if (val >= 0)
+            --Astar_id;
+          else
+            ++Astar_id;
+
+          if (Astar_id < 0 || Astar_id >= (int)a_star_paths[i].size())
+            break;
+
+          val = (a_star_paths[i][Astar_id] - middle_point).dot(ctrl_pts_law);
+
+          if (val * last_val <= 0 && (abs(val) > 0 || abs(last_val) > 0)) // val = last_val = 0.0 is not allowed
+          {
+            const double denom = ctrl_pts_law.dot(a_star_paths[i][Astar_id] - a_star_paths[i][last_Astar_id]);
+            if (std::abs(denom) < 1e-8)
+              break;
+
+            intersection_point =
+                a_star_paths[i][Astar_id] +
+                ((a_star_paths[i][Astar_id] - a_star_paths[i][last_Astar_id]) *
+                 (ctrl_pts_law.dot(middle_point - a_star_paths[i][Astar_id]) / denom) // = t
+                );
+
+            if ((intersection_point - middle_point).norm() > 0.01) // 1cm.
+            {
+              cps_.flag_temp[segment_ids[i].first] = true;
+              cps_.base_point[segment_ids[i].first].push_back(cps_.points.col(segment_ids[i].first));
+              cps_.direction[segment_ids[i].first].push_back((intersection_point - middle_point).normalized());
+
+              got_intersection_id = segment_ids[i].first;
+            }
+            break;
+          }
+        }
+      }
+
+      //step 3
+      if (got_intersection_id >= 0)
+      {
+        for (int j = got_intersection_id + 1; j <= final_segment_ids[i].second; ++j)
+          if (!cps_.flag_temp[j])
+          {
+            cps_.base_point[j].push_back(cps_.base_point[j - 1].back());
+            cps_.direction[j].push_back(cps_.direction[j - 1].back());
+          }
+
+        for (int j = got_intersection_id - 1; j >= final_segment_ids[i].first; --j)
+          if (!cps_.flag_temp[j])
+          {
+            cps_.base_point[j].push_back(cps_.base_point[j + 1].back());
+            cps_.direction[j].push_back(cps_.direction[j + 1].back());
+          }
+      }
+      else
+      {
+        // Just ignore, it does not matter ^_^.
+        // ROS_ERROR("Failed to generate direction! segment_id=%d", i);
+      }
+    }
+
+    return a_star_paths;
+  }
+
+  int BsplineOptimizer::earlyExit(void *func_data, const double *, const double *, const double, const double, const double, const double, int, int, int)
+  {
+    scan_bridge::checkBudget();
+    BsplineOptimizer *opt = reinterpret_cast<BsplineOptimizer *>(func_data);
+    // cout << "k=" << k << endl;
+    // cout << "opt->flag_continue_to_optimize_=" << opt->flag_continue_to_optimize_ << endl;
+    return (opt->force_stop_type_ == STOP_FOR_ERROR || opt->force_stop_type_ == STOP_FOR_REBOUND);
+  }
+
+  double BsplineOptimizer::costFunctionRebound(void *func_data, const double *x, double *grad, const int n)
+  {
+    scan_bridge::checkBudget();
+    BsplineOptimizer *opt = reinterpret_cast<BsplineOptimizer *>(func_data);
+
+    double cost;
+    opt->combineCostRebound(x, grad, cost, n);
+
+    opt->iter_num_ += 1;
+    return cost;
+  }
+
+  double BsplineOptimizer::costFunctionRefine(void *func_data, const double *x, double *grad, const int n)
+  {
+    scan_bridge::checkBudget();
+    BsplineOptimizer *opt = reinterpret_cast<BsplineOptimizer *>(func_data);
+
+    double cost;
+    opt->combineCostRefine(x, grad, cost, n);
+
+    opt->iter_num_ += 1;
+    return cost;
+  }
+
+  void BsplineOptimizer::calcDistanceCostRebound(const Eigen::MatrixXd &q, double &cost,
+                                                 Eigen::MatrixXd &gradient, int iter_num, double smoothness_cost)
+  {
+    cost = 0.0;
+    int end_idx = q.cols() - order_;
+    double demarcation = cps_.clearance;
+    double a = 3 * demarcation, b = -3 * pow(demarcation, 2), c = pow(demarcation, 3);
+
+    force_stop_type_ = DONT_STOP;
+    if (iter_num > 3 && smoothness_cost / (cps_.size - 2 * order_) < 0.1) // 0.1 is an experimental value that indicates the trajectory is smooth enough.
+    {
+      check_collision_and_rebound();
+    }
+
+    /*** calculate distance cost and gradient ***/
+    for (auto i = order_; i < end_idx; ++i)
+    {
+      for (size_t j = 0; j < cps_.direction[i].size(); ++j)
+      {
+        double dist = (cps_.points.col(i) - cps_.base_point[i][j]).dot(cps_.direction[i][j]);
+        double dist_err = cps_.clearance - dist;
+        Eigen::Vector3d dist_grad = cps_.direction[i][j];
+
+        if (dist_err < 0)
+        {
+          /* do nothing */
+        }
+        else if (dist_err < demarcation)
+        {
+          cost += pow(dist_err, 3);
+          gradient.col(i) += -3.0 * dist_err * dist_err * dist_grad;
+        }
+        else
+        {
+          cost += a * dist_err * dist_err + b * dist_err + c;
+          gradient.col(i) += -(2.0 * a * dist_err + b) * dist_grad;
+        }
+      }
+    }
+  }
+
+  void BsplineOptimizer::addCurveDistanceCost(const Eigen::MatrixXd &q, double &cost,
+                                               Eigen::MatrixXd &gradient)
+  {
+    if(!grid_map_->hasDistanceQuery()&&!vehicle_distance)return;
+    // Ported from company 2d7d3d7; see NOTICE.
+    // Optimize the same cubic curve that is published and executed. A safe
+    // control polygon can still cut inside an obstacle at a rounded corner.
+    // Keep parameter samples fixed throughout each line search, so the cost
+    // and its chain-rule gradient describe the same objective function.
+    constexpr int subdivisions = 4;
+    const double clearance = cps_.clearance;
+    const int span_count=q.cols()-3;
+    for (int span = 0; span+3 < q.cols(); ++span)
+    {
+      for (int sample = 0; sample <= subdivisions; ++sample)
+      {
+        // Adjacent spans share the same knot position, tangent, time and
+        // control-point Jacobians. Merge their half-weight endpoint terms
+        // into the following span's full-weight start, retaining every
+        // distinct query and the exact same cost/gradient quadrature.
+        if(sample==subdivisions&&span+1<span_count)continue;
+        scan_bridge::checkBudget();
+        const double u = static_cast<double>(sample)/subdivisions;
+        const double u2 = u*u, u3 = u2*u;
+        const double basis[4] = {
+          (1-3*u+3*u2-u3)/6, (4-6*u2+3*u3)/6,
+          (1+3*u+3*u2-3*u3)/6, u3/6};
+        Eigen::Vector3d position = Eigen::Vector3d::Zero();
+        for (int j = 0; j < 4; ++j) position += basis[j]*q.col(span+j);
+        Eigen::Vector3d distance_gradient;
+        const double dv[4]={-.5*(1-u)*(1-u),1.5*u*u-2*u,-1.5*u*u+u+.5,.5*u*u};
+        Eigen::Vector3d velocity=Eigen::Vector3d::Zero();for(int j=0;j<4;++j)velocity+=dv[j]*q.col(span+j);
+        double angle_gradient=0.;
+        const double elapsed=(span+u)*bspline_interval_;
+        const double distance = vehicle_distance?vehicle_distance(position,std::atan2(velocity.y(),velocity.x()),elapsed,distance_gradient,angle_gradient):grid_map_->signedDistanceAt(position,elapsed,distance_gradient);
+        if (!std::isfinite(distance) || !distance_gradient.allFinite())
+          throw std::runtime_error("SCAN_INVALID_DISTANCE_GRADIENT");
+        const double error = clearance-distance;
+        if (error <= 0) continue;
+        // The continued cubic penalty has units of distance cubed, whereas
+        // smoothness uses squared distances. Normalize by the configured
+        // clearance so equal weights do not suppress collision corrections
+        // simply because the map is expressed in metres.
+        const bool endpoint=(span==0&&sample==0)||(span+1==span_count&&sample==subdivisions);
+        const double weight = (endpoint ? 0.5 : 1.0)/
+          (subdivisions*clearance);
+        double value, derivative;
+        if (error < clearance)
+        {
+          value = error*error*error;
+          derivative = 3*error*error;
+        }
+        else
+        {
+          value = 3*clearance*error*error-3*clearance*clearance*error+clearance*clearance*clearance;
+          derivative = 6*clearance*error-3*clearance*clearance;
+        }
+        cost += weight*value;
+        for (int j = 0; j < 4; ++j)
+          gradient.col(span+j) -= weight*derivative*(basis[j]*distance_gradient+angle_gradient*dv[j]*Eigen::Vector3d(-velocity.y(),velocity.x(),0)/std::max(1e-12,velocity.head<2>().squaredNorm()));
+      }
+    }
+  }
+
+  void BsplineOptimizer::calcFitnessCost(const Eigen::MatrixXd &q, double &cost, Eigen::MatrixXd &gradient,const std::vector<double>* gains)
+  {
+
+    cost = 0.0;
+
+    int end_idx = q.cols() - order_;
+
+    // def: f = |x*v|^2/a^2 + |x×v|^2/b^2
+    double b2 = 1;
+    for (auto i = order_ - 1; i < end_idx + 1; ++i)
+    {
+      Eigen::Vector3d x = (q.col(i - 1) + 4 * q.col(i) + q.col(i + 1)) / 6.0 - ref_pts_[i - 1];
+      Eigen::Vector3d v = ref_pts_[i] - ref_pts_[i - 2];
+      if(v.norm()<1e-9)v=Eigen::Vector3d::UnitX();else v.normalize();
+      // With terrain-following frozen Z, free sliding along an incline changes
+      // support clearance. Match the height/XY phase, as in the company port.
+      double a2 = std::abs(v.z())>1e-6 ? 1. : 25.;
+
+      double xdotv = x.dot(v);
+      Eigen::Vector3d xcrossv = x.cross(v);
+
+      double f = pow((xdotv), 2) / a2 + pow(xcrossv.norm(), 2) / b2;
+      const double gain=gains&&gains->size()==ref_pts_.size()?(*gains)[i-1]:1.;f*=gain;
+      cost += f;
+
+      Eigen::Matrix3d m;
+      m << 0, -v(2), v(1), v(2), 0, -v(0), -v(1), v(0), 0;
+      Eigen::Vector3d df_dx = 2 * xdotv / a2 * v + 2 / b2 * m * xcrossv;
+      df_dx*=gain;
+
+      gradient.col(i - 1) += df_dx / 6;
+      gradient.col(i) += 4 * df_dx / 6;
+      gradient.col(i + 1) += df_dx / 6;
+    }
+  }
+
+  void BsplineOptimizer::calcSmoothnessCost(const Eigen::MatrixXd &q, double &cost,
+                                            Eigen::MatrixXd &gradient, bool falg_use_jerk /* = true*/)
+  {
+
+    cost = 0.0;
+
+    if (falg_use_jerk)
+    {
+      Eigen::Vector3d jerk, temp_j;
+
+      for (int i = 0; i < q.cols() - 3; i++)
+      {
+        /* evaluate jerk */
+        jerk = q.col(i + 3) - 3 * q.col(i + 2) + 3 * q.col(i + 1) - q.col(i);
+        cost += jerk.squaredNorm();
+        temp_j = 2.0 * jerk;
+        /* jerk gradient */
+        gradient.col(i + 0) += -temp_j;
+        gradient.col(i + 1) += 3.0 * temp_j;
+        gradient.col(i + 2) += -3.0 * temp_j;
+        gradient.col(i + 3) += temp_j;
+      }
+    }
+    else
+    {
+      Eigen::Vector3d acc, temp_acc;
+
+      for (int i = 0; i < q.cols() - 2; i++)
+      {
+        /* evaluate acc */
+        acc = q.col(i + 2) - 2 * q.col(i + 1) + q.col(i);
+        cost += acc.squaredNorm();
+        temp_acc = 2.0 * acc;
+        /* acc gradient */
+        gradient.col(i + 0) += temp_acc;
+        gradient.col(i + 1) += -2.0 * temp_acc;
+        gradient.col(i + 2) += temp_acc;
+      }
+    }
+  }
+
+  bool BsplineOptimizer::check_collision_and_rebound(void)
+  {
+
+    int end_idx = cps_.size - order_;
+
+    /*** Check and segment the initial trajectory according to obstacles ***/
+    int in_id, out_id;
+    vector<std::pair<int, int>> segment_ids;
+    bool flag_new_obs_valid = false;
+    int i_end = end_idx - (end_idx - order_) / 3;
+    for (int i = order_ - 1; i <= i_end; ++i)
+    {
+
+      bool occ = grid_map_->getInflateOccupancyAt(cps_.points.col(i), estimateControlPointYaw(cps_.points, i),controlPointTime(i));
+
+      /*** check if the new collision will be valid ***/
+      if (occ)
+      {
+        for (size_t k = 0; k < cps_.direction[i].size(); ++k)
+        {
+          cout.precision(2);
+          if ((cps_.points.col(i) - cps_.base_point[i][k]).dot(cps_.direction[i][k]) < 1 * grid_map_->getResolution()) // current point is outside all the collision_points.
+          {
+            occ = false; // Not really takes effect, just for better hunman understanding.
+            break;
+          }
+        }
+      }
+
+      if (occ)
+      {
+        flag_new_obs_valid = true;
+
+        int j;
+        for (j = i - 1; j >= 0; --j)
+        {
+          occ = grid_map_->getInflateOccupancyAt(cps_.points.col(j), estimateControlPointYaw(cps_.points, j),controlPointTime(j));
+          if (!occ)
+          {
+            in_id = j;
+            break;
+          }
+        }
+        if (j < 0) // fail to get the obs free point
+        {
+          ROS_ERROR("ERROR! the drone is in obstacle. This should not happen.");
+          in_id = 0;
+        }
+
+        for (j = i + 1; j < cps_.size; ++j)
+        {
+          occ = grid_map_->getInflateOccupancyAt(cps_.points.col(j), estimateControlPointYaw(cps_.points, j),controlPointTime(j));
+
+          if (!occ)
+          {
+            out_id = j;
+            break;
+          }
+        }
+        if (j >= cps_.size) // fail to get the obs free point
+        {
+          ROS_WARN("WARN! terminal point of the current trajectory is in obstacle, skip this planning.");
+
+          force_stop_type_ = STOP_FOR_ERROR;
+          return false;
+        }
+
+        i = j + 1;
+
+        segment_ids.push_back(std::pair<int, int>(in_id, out_id));
+      }
+    }
+
+    if (flag_new_obs_valid)
+    {
+      vector<vector<Eigen::Vector3d>> a_star_paths;
+      for (size_t i = 0; i < segment_ids.size(); ++i)
+      {
+        /*** a star search ***/
+        Eigen::Vector3d in(cps_.points.col(segment_ids[i].first)), out(cps_.points.col(segment_ids[i].second));
+        REFERENCE_SCAN_ASTAR_RET ret = a_star_->AstarSearch(grid_map_->getResolution(), in, out);
+        if (ret == REFERENCE_SCAN_ASTAR_RET::SUCCESS)
+        {
+          vector<Eigen::Vector3d> path = a_star_->getPath();
+          if (path.size() < 2)
+          {
+            ROS_WARN("A-star path has less than 2 points, drop this collision segment.");
+            segment_ids.erase(segment_ids.begin() + i);
+            i--;
+            continue;
+          }
+          a_star_paths.push_back(path);
+        }
+        else if (ret == REFERENCE_SCAN_ASTAR_RET::SEARCH_ERR && i + 1 < segment_ids.size())
+        {
+          segment_ids[i].second = segment_ids[i + 1].second;
+          segment_ids.erase(segment_ids.begin() + i + 1);
+          --i;
+          ROS_WARN("A-star failed on one collision segment, merge it with the next segment.");
+        }
+        else
+        {
+          ROS_ERROR("a star error");
+          segment_ids.erase(segment_ids.begin() + i);
+          i--;
+        }
+      }
+
+      /*** Assign parameters to each segment ***/
+      for (size_t i = 0; i < segment_ids.size(); ++i)
+      {
+        if (i >= a_star_paths.size() || a_star_paths[i].size() < 2)
+        {
+          ROS_WARN("Skip invalid A-star path while assigning rebound directions.");
+          continue;
+        }
+
+        // step 1
+        for (int j = segment_ids[i].first; j <= segment_ids[i].second; ++j)
+          cps_.flag_temp[j] = false;
+
+        // step 2
+        int got_intersection_id = -1;
+        for (int j = segment_ids[i].first + 1; j < segment_ids[i].second; ++j)
+        {
+          Eigen::Vector3d ctrl_pts_law(cps_.points.col(j + 1) - cps_.points.col(j - 1)), intersection_point=Eigen::Vector3d::Zero();
+          int Astar_id = a_star_paths[i].size() / 2, last_Astar_id; // Let "Astar_id = id_of_the_most_far_away_Astar_point" will be better, but it needs more computation
+          double val = (a_star_paths[i][Astar_id] - cps_.points.col(j)).dot(ctrl_pts_law), last_val = val;
+          while (Astar_id >= 0 && Astar_id < (int)a_star_paths[i].size())
+          {
+            last_Astar_id = Astar_id;
+
+            if (val >= 0)
+              --Astar_id;
+            else
+              ++Astar_id;
+
+            if (Astar_id < 0 || Astar_id >= (int)a_star_paths[i].size())
+              break;
+
+            val = (a_star_paths[i][Astar_id] - cps_.points.col(j)).dot(ctrl_pts_law);
+
+            // cout << val << endl;
+
+            if (val * last_val <= 0 && (abs(val) > 0 || abs(last_val) > 0)) // val = last_val = 0.0 is not allowed
+            {
+              const double denom = ctrl_pts_law.dot(a_star_paths[i][Astar_id] - a_star_paths[i][last_Astar_id]);
+              if (std::abs(denom) < 1e-8)
+                break;
+
+              intersection_point =
+                  a_star_paths[i][Astar_id] +
+                  ((a_star_paths[i][Astar_id] - a_star_paths[i][last_Astar_id]) *
+                   (ctrl_pts_law.dot(cps_.points.col(j) - a_star_paths[i][Astar_id]) / denom) // = t
+                  );
+
+              got_intersection_id = j;
+              break;
+            }
+          }
+
+          if (got_intersection_id >= 0)
+          {
+            cps_.flag_temp[j] = true;
+            double length = (intersection_point - cps_.points.col(j)).norm();
+            if (length > 1e-5)
+            {
+              for (double a = length; a >= 0.0; a -= grid_map_->getResolution())
+              {
+                Eigen::Vector3d sample_pt = (a / length) * intersection_point + (1 - a / length) * cps_.points.col(j);
+                double sample_yaw = estimateControlPointYaw(cps_.points, j);
+                bool occ = grid_map_->getInflateOccupancyAt(sample_pt, sample_yaw,controlPointTime(j));
+
+                if (occ || a < grid_map_->getResolution())
+                {
+                  if (occ)
+                    a += grid_map_->getResolution();
+                  cps_.base_point[j].push_back((a / length) * intersection_point + (1 - a / length) * cps_.points.col(j));
+                  cps_.direction[j].push_back((intersection_point - cps_.points.col(j)).normalized());
+                  break;
+                }
+              }
+            }
+            else
+            {
+              got_intersection_id = -1;
+            }
+          }
+        }
+
+        //step 3
+        if (got_intersection_id >= 0)
+        {
+          for (int j = got_intersection_id + 1; j <= segment_ids[i].second; ++j)
+            if (!cps_.flag_temp[j])
+            {
+              cps_.base_point[j].push_back(cps_.base_point[j - 1].back());
+              cps_.direction[j].push_back(cps_.direction[j - 1].back());
+            }
+
+          for (int j = got_intersection_id - 1; j >= segment_ids[i].first; --j)
+            if (!cps_.flag_temp[j])
+            {
+              cps_.base_point[j].push_back(cps_.base_point[j + 1].back());
+              cps_.direction[j].push_back(cps_.direction[j + 1].back());
+            }
+        }
+        else
+          ROS_WARN("Failed to generate direction. It doesn't matter.");
+      }
+
+      force_stop_type_ = STOP_FOR_REBOUND;
+      return true;
+    }
+
+    return false;
+  }
+
+  bool BsplineOptimizer::BsplineOptimizeTrajRebound(Eigen::MatrixXd &optimal_points, double ts)
+  {
+    failure_reason_.clear();
+    setBsplineInterval(ts);
+
+    bool flag_success = rebound_optimize();
+
+    optimal_points = cps_.points;
+
+    return flag_success;
+  }
+
+  bool BsplineOptimizer::BsplineOptimizeTrajRefine(const Eigen::MatrixXd &init_points, const double ts, Eigen::MatrixXd &optimal_points)
+  {
+
+    setControlPoints(init_points);
+    setBsplineInterval(ts);
+
+    bool flag_success = refine_optimize();
+
+    optimal_points = cps_.points;
+
+    return flag_success;
+  }
+
+  bool BsplineOptimizer::rebound_optimize()
+  {
+    iter_num_ = 0;
+    int start_id = fixed_start_controls;
+    int end_id = this->cps_.size - fixed_end_controls;
+    variable_num_ = 3 * (end_id - start_id);
+    double final_cost=std::numeric_limits<double>::infinity();
+
+    scan_bridge::Time t0 = scan_bridge::Time::now(), t1, t2;
+    int restart_nums = 0, rebound_times = 0;
+    ;
+    bool flag_force_return, flag_occ, success;
+    new_lambda2_ = lambda2_;
+    const auto direction_count = [&]() {
+      std::size_t count = 0;
+      for (const auto& directions : cps_.direction) count += directions.size();
+      return count;
+    };
+    constexpr int MAX_RESART_NUMS_SET = 3;
+    do
+    {
+      /* ---------- prepare ---------- */
+      min_cost_ = std::numeric_limits<double>::max();
+      iter_num_ = 0;
+      flag_force_return = false;
+      flag_occ = false;
+      success = false;
+
+      // Refresh before L-BFGS can exit at its first cost evaluation. The
+      // ordinary mid-optimization refresh only runs after four evaluations.
+      force_stop_type_ = DONT_STOP;
+      if (direction_count() == 0)
+        check_collision_and_rebound();
+      if (force_stop_type_ == STOP_FOR_ERROR)
+        return false;
+      force_stop_type_ = DONT_STOP;
+
+      std::vector<double> storage(variable_num_);
+    double* q=storage.data();
+      memcpy(q, cps_.points.data() + 3 * start_id, variable_num_ * sizeof(q[0]));
+
+      lbfgs::lbfgs_parameter_t lbfgs_params;
+      lbfgs::lbfgs_load_default_parameters(&lbfgs_params);
+      lbfgs_params.mem_size = 16;
+      lbfgs_params.max_iterations = scan_bridge::iteration_limit;
+      lbfgs_params.g_epsilon = 0.01;
+
+      /* ---------- optimize ---------- */
+      t1 = scan_bridge::Time::now();
+      int result = lbfgs::lbfgs_optimize(variable_num_, q, &final_cost, BsplineOptimizer::costFunctionRebound, NULL, BsplineOptimizer::earlyExit, this, &lbfgs_params);
+      t2 = scan_bridge::Time::now();
+      [[maybe_unused]] double time_ms = (t2 - t1).toSec() * 1000;
+      [[maybe_unused]] double total_time_ms = (t2 - t0).toSec() * 1000;
+
+      /* ---------- success temporary, check collision again ---------- */
+      if (result == lbfgs::LBFGS_CONVERGENCE ||
+          result == lbfgs::LBFGSERR_MAXIMUMITERATION ||
+          result == lbfgs::LBFGS_ALREADY_MINIMIZED ||
+          result == lbfgs::LBFGS_STOP ||
+          (vehicle_max_yaw_rate>0 && result==lbfgs::LBFGSERR_ROUNDING_ERROR))
+      {
+        //ROS_WARN("Solver error in planning!, return = %s", lbfgs::lbfgs_strerror(result));
+        flag_force_return = false;
+
+        UniformBspline traj = UniformBspline(cps_.points, 3, bspline_interval_);
+        double tm, tmp;
+        traj.getTimeSpan(tm, tmp);
+        double t_step = (tmp - tm) / ((traj.evaluateDeBoorT(tmp) - traj.evaluateDeBoorT(tm)).norm() / grid_map_->getResolution());
+        const double checked_end=(grid_map_->hasDistanceQuery()||grid_map_->hasTemporalQuery()||vehicle_distance)?tmp:tmp*2/3;
+        if(vehicle_distance)t_step=std::min(t_step,.01);
+        else if(grid_map_->hasTemporalQuery())t_step=std::min(t_step,.04);
+        auto velocity=traj.getDerivative();
+        for (double t = tm; t <= checked_end+1e-8; t += t_step)
+        {
+          Eigen::Vector3d pos = traj.evaluateDeBoorT(t);
+          if(vehicle_distance){
+            const auto v=velocity.evaluateDeBoorT(t);Eigen::Vector3d ignored;double angle=0;
+            const double yaw=v.head<2>().norm()>1e-8?std::atan2(v.y(),v.x()):estimateSegmentYaw(pos,traj.evaluateDeBoorT(std::min(t+t_step,tmp)));
+            flag_occ=(vehicle_clearance?vehicle_clearance(pos,yaw,t):vehicle_distance(pos,yaw,t,ignored,angle))<=1e-7;
+          }else{const auto pos_next=traj.evaluateDeBoorT(std::min(t+t_step,tmp));flag_occ=grid_map_->getInflateOccupancyAt(pos,estimateSegmentYaw(pos,pos_next),t);}
+          if (flag_occ)
+          {
+            //cout << "hit_obs, t=" << t << " P=" << traj.evaluateDeBoorT(t).transpose() << endl;
+
+            if (t <= bspline_interval_) // First 3 control points in obstacles!
+            {
+              failure_reason_="FIXED_START_COLLISION t="+std::to_string(t);
+              cout << cps_.points.col(1).transpose() << "\n"
+                   << cps_.points.col(2).transpose() << "\n"
+                   << cps_.points.col(3).transpose() << "\n"
+                   << cps_.points.col(4).transpose() << endl;
+              ROS_WARN("First 3 control points in obstacles! return false, t=%f", t);
+              return false;
+            }
+
+            break;
+          }
+        }
+
+        if (!flag_occ)
+        {
+          last_cost_ = final_cost;
+          success = true;
+        }
+        else // restart
+        {
+          restart_nums++;
+          const auto previous_directions = direction_count();
+          initControlPoints(cps_.points, false);
+          if (direction_count() == previous_directions)
+            check_collision_and_rebound();
+          if (force_stop_type_ == STOP_FOR_ERROR)
+            return false;
+          // Repeating an unchanged, unconstrained optimum cannot resolve a
+          // collision. Let the manager try a different seed within its budget.
+          if (!grid_map_->hasDistanceQuery() && !vehicle_distance && (direction_count() == 0 ||
+              (result == lbfgs::LBFGS_ALREADY_MINIMIZED && direction_count() == previous_directions))
+             )
+            return false;
+          new_lambda2_ *= 2;
+
+          ROS_INFO("iter=%d,time_ms=%f,keep optimizing", iter_num_, time_ms);
+        }
+      }
+      else if (result == lbfgs::LBFGSERR_CANCELED)
+      {
+        flag_force_return = true;
+        rebound_times++;
+        ROS_INFO("iter=%d,time_ms=%f,rebound", iter_num_, time_ms);
+      }
+      else
+      {
+        failure_reason_="LBFGS_"+std::to_string(result)+" "+lbfgs::lbfgs_strerror(result);
+        ROS_WARN("Solver error. Return = %d, %s. Skip this planning.", result, lbfgs::lbfgs_strerror(result));
+        // while (scan_bridge::ok());
+      }
+
+    } while ((flag_occ && restart_nums < MAX_RESART_NUMS_SET) ||
+             (flag_force_return && force_stop_type_ == STOP_FOR_REBOUND && rebound_times <= 20));
+
+    if(!success&&failure_reason_.empty())failure_reason_="CURVE_COLLISION_AFTER_RESTARTS="+std::to_string(restart_nums);
+    return success;
+  }
+
+  bool BsplineOptimizer::refine_optimize()
+  {
+    iter_num_ = 0;
+    int start_id = fixed_start_controls;
+    int end_id = this->cps_.points.cols() - fixed_end_controls;
+    variable_num_ = 3 * (end_id - start_id);
+
+    std::vector<double> storage(variable_num_);
+    double* q=storage.data();
+    double final_cost=std::numeric_limits<double>::infinity();
+
+    memcpy(q, cps_.points.data() + 3 * start_id, variable_num_ * sizeof(q[0]));
+
+    double origin_lambda4 = lambda4_;
+    const double origin_lambda2=lambda2_;
+    bool flag_safe = true;
+    int iter_count = 0;
+    do
+    {
+      flag_safe=true;
+      lbfgs::lbfgs_parameter_t lbfgs_params;
+      lbfgs::lbfgs_load_default_parameters(&lbfgs_params);
+      lbfgs_params.mem_size = 16;
+      lbfgs_params.max_iterations = scan_bridge::iteration_limit;
+      lbfgs_params.g_epsilon = 0.001;
+
+      int result = lbfgs::lbfgs_optimize(variable_num_, q, &final_cost, BsplineOptimizer::costFunctionRefine, NULL, NULL, this, &lbfgs_params);
+      if (result == lbfgs::LBFGS_CONVERGENCE ||
+          result == lbfgs::LBFGSERR_MAXIMUMITERATION ||
+          result == lbfgs::LBFGS_ALREADY_MINIMIZED ||
+          result == lbfgs::LBFGS_STOP ||
+          (vehicle_max_yaw_rate>0 && result==lbfgs::LBFGSERR_ROUNDING_ERROR))
+      {
+        //pass
+      }
+      else
+      {
+        ROS_ERROR("Solver error in refining!, return = %d, %s", result, lbfgs::lbfgs_strerror(result));
+      }
+
+      UniformBspline traj = UniformBspline(cps_.points, 3, bspline_interval_);
+      double tm, tmp;
+      traj.getTimeSpan(tm, tmp);
+      double t_step = (tmp - tm) / ((traj.evaluateDeBoorT(tmp) - traj.evaluateDeBoorT(tm)).norm() / grid_map_->getResolution()); // Step size is defined as the maximum size that can passes through every grid.
+      const double checked_end=(grid_map_->hasDistanceQuery()||grid_map_->hasTemporalQuery()||vehicle_distance)?tmp:tmp*2/3;
+      if(vehicle_distance)t_step=std::min(t_step,.01);
+      else if(grid_map_->hasTemporalQuery())t_step=std::min(t_step,.04);
+      auto velocity=traj.getDerivative();
+      for (double t = tm; t <= checked_end+1e-8; t += t_step)
+      {
+        Eigen::Vector3d pos = traj.evaluateDeBoorT(t);
+        bool occupied;
+        if(vehicle_distance){const auto v=velocity.evaluateDeBoorT(t);Eigen::Vector3d ignored;double angle=0;
+          const double yaw=v.head<2>().norm()>1e-8?std::atan2(v.y(),v.x()):estimateSegmentYaw(pos,traj.evaluateDeBoorT(std::min(t+t_step,tmp)));
+          occupied=(vehicle_clearance?vehicle_clearance(pos,yaw,t):vehicle_distance(pos,yaw,t,ignored,angle))<=1e-7;
+        }else{const auto pos_next=traj.evaluateDeBoorT(std::min(t+t_step,tmp));occupied=grid_map_->getInflateOccupancyAt(pos,estimateSegmentYaw(pos,pos_next),t);}
+        if (occupied)
+        {
+          // cout << "Refined traj hit_obs, t=" << t << " P=" << traj.evaluateDeBoorT(t).transpose() << endl;
+
+          Eigen::MatrixXd ref_pts(ref_pts_.size(), 3);
+          for (size_t i = 0; i < ref_pts_.size(); i++)
+          {
+            ref_pts.row(i) = ref_pts_[i].transpose();
+          }
+
+          flag_safe = false;
+          break;
+        }
+      }
+
+      if (!flag_safe){if(vehicle_distance)lambda2_*=2;else lambda4_*=2;}
+
+      iter_count++;
+    } while (!flag_safe && iter_count <= (vehicle_distance?2:0));
+
+    lambda4_ = origin_lambda4;
+    lambda2_ = origin_lambda2;
+
+    //cout << "iter_num_=" << iter_num_ << endl;
+
+    return flag_safe;
+  }
+
+  void BsplineOptimizer::combineCostRebound(const double *x, double *grad, double &f_combine, const int n)
+  {
+
+    memcpy(cps_.points.data() + 3 * fixed_start_controls, x, n * sizeof(x[0]));
+
+    /* ---------- evaluate cost and gradient ---------- */
+    double f_smoothness, f_distance, f_route=0.;
+
+    Eigen::MatrixXd g_smoothness = Eigen::MatrixXd::Zero(3, cps_.size);
+    Eigen::MatrixXd g_distance = Eigen::MatrixXd::Zero(3, cps_.size);
+    Eigen::MatrixXd g_route = Eigen::MatrixXd::Zero(3, cps_.size);
+
+    calcSmoothnessCost(cps_.points, f_smoothness, g_smoothness);
+    calcDistanceCostRebound(cps_.points, f_distance, g_distance, iter_num_, f_smoothness);
+    addCurveDistanceCost(cps_.points,f_distance,g_distance);
+    if(route_weight_>0 && !ref_pts_.empty())calcFitnessCost(cps_.points,f_route,g_route,&route_gains_);
+
+    Eigen::MatrixXd g_vehicle=Eigen::MatrixXd::Zero(3,cps_.size);
+    const double f_vehicle=DifferentialCurveCost{vehicle_max_speed,vehicle_acceleration,vehicle_deceleration,vehicle_lateral_acceleration,vehicle_max_yaw_rate,vehicle_angular_acceleration,vehicle_angular_deceleration}.evaluate(cps_.points,bspline_interval_,g_vehicle);
+    f_combine = lambda1_ * f_smoothness + new_lambda2_ * f_distance + route_weight_*f_route + 10000.*f_vehicle;
+
+    Eigen::MatrixXd grad_3D = lambda1_ * g_smoothness + new_lambda2_ * g_distance +
+                              route_weight_*g_route + 10000.*g_vehicle;
+    if(!spatial_)grad_3D.row(2).setZero();
+    memcpy(grad, grad_3D.data() + 3 * fixed_start_controls, n * sizeof(grad[0]));
+  }
+
+  void BsplineOptimizer::combineCostRefine(const double *x, double *grad, double &f_combine, const int n)
+  {
+
+    memcpy(cps_.points.data() + 3 * fixed_start_controls, x, n * sizeof(x[0]));
+
+    /* ---------- evaluate cost and gradient ---------- */
+    double f_smoothness, f_fitness, f_distance=0.;
+
+    Eigen::MatrixXd g_smoothness = Eigen::MatrixXd::Zero(3, cps_.points.cols());
+    Eigen::MatrixXd g_fitness = Eigen::MatrixXd::Zero(3, cps_.points.cols());
+    Eigen::MatrixXd g_distance = Eigen::MatrixXd::Zero(3, cps_.points.cols());
+
+    //time_satrt = scan_bridge::Time::now();
+
+    calcSmoothnessCost(cps_.points, f_smoothness, g_smoothness);
+    calcFitnessCost(cps_.points, f_fitness, g_fitness);
+    addCurveDistanceCost(cps_.points,f_distance,g_distance);
+
+    /* ---------- convert to solver format...---------- */
+    Eigen::MatrixXd g_vehicle=Eigen::MatrixXd::Zero(3,cps_.points.cols());
+    const double f_vehicle=DifferentialCurveCost{vehicle_max_speed,vehicle_acceleration,vehicle_deceleration,vehicle_lateral_acceleration,vehicle_max_yaw_rate,vehicle_angular_acceleration,vehicle_angular_deceleration}.evaluate(cps_.points,bspline_interval_,g_vehicle);
+    f_combine = lambda1_ * f_smoothness + lambda4_ * f_fitness + lambda2_*f_distance + 10000.*f_vehicle;
+
+    Eigen::MatrixXd grad_3D = lambda1_ * g_smoothness + lambda4_ * g_fitness +
+                              lambda2_*g_distance + 10000.*g_vehicle;
+    if(!spatial_)grad_3D.row(2).setZero();
+    memcpy(grad, grad_3D.data() + 3 * fixed_start_controls, n * sizeof(grad[0]));
+  }
+
+} // namespace scan_reference

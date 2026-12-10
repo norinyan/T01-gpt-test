@@ -1,0 +1,8 @@
+string motion_name
+float64 speed_scale
+---
+bool success
+string message
+---
+float64 progress
+string state

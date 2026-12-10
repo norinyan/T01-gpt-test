@@ -1,0 +1,116 @@
+SCAN-Planner: Spatial Collision-Aware Local Planning for Route-Guided
+Long-Range Quadruped Navigation
+Authors: Han Zheng, Zhe Chen, Yiwen Fu, Ming Yang, Tong Qin.
+Source: https://github.com/wuyi2121/SCAN-Planner
+Branch: main
+Pinned commit: 348e8a590a50a5a6bbab8d8c6dcfd171f009be26
+License: Apache-2.0; see LICENSE. The embedded L-BFGS license is retained.
+
+This replacement integration imports fresh upstream B-spline rebound/refine,
+projected A-star, and polynomial trajectory kernels. Exact downloaded files
+and SHA256 hashes are kept under upstream/ and UPSTREAM.json. Only port/ is
+compiled. The previously used d0b921c ROS2-community adapter is retired;
+its source is archived outside the build in doc/history/.
+
+Port changes:
+- Stair-exit timing (2026-10-29): after restoring measured P/V/A, check the
+  actual XYZ curve norm against the company execution limits and refit timing
+  only if required. Preserve the existing heading interpolation but allocate
+  enough duration for its exact angular-rate extrema. Collision admission and
+  the configured safety radius and motion limits remain unchanged.
+- Company ideal-point integration (2026-10-28): optional soft route fitness
+  during rebound; retain measured P/V/A while fitting the terrain reference;
+  keep terrain Z fixed and associate XY search neighbors with reference height.
+  Reference-bound search nodes are allocated lazily. Support queries follow
+  company 2d7d3d7's bounded downward-ray contract for SCAN, while actual World
+  clearance, motion bounds and observed-dynamic safety remain checked.
+  These are documented adapter/port changes, not unchanged upstream behavior;
+  see doc/scan_tracking_terrain_20261028.md in the integration repository.
+- Isolate C++ names from EGO and retired SCAN; replace ROS1 parameter/time/log
+  services with private shims and cooperative cancellation/deadline checking.
+- Replace variable-length stack arrays with vectors and release every A-star
+  allocation level. Initialize empty allocation state and force-stop status.
+- Omit the unused gradient-descent header with its narrowing integer initializer,
+  return the value of the unused polynomial mean-velocity helper, report the
+  accepted L-BFGS cost, and suppress per-cycle success prints.
+- Adapt sensor occupancy to current observed projected geometry and the real
+  folded wheel footprint; no patrol futures or ground support relaxation.
+- Reference-mode management implements forward reference target selection,
+  previous-curve initialization, polynomial and planar alternate initializations,
+  and native conditional time refinement. Actual feedback always defines the
+  initial wheel state. The 3D vertical alternate seed is constrained to the
+  current floor; upstairs execution remains the independent footstep planner.
+- Version 3 checks the current local task corridor before choosing an initial
+  curve. When clear, prefer task-reference sampling and use native Refine fitness
+  with task-reference points. This is an explicit adapter policy; upstream does
+  not unconditionally use global-reference fitness here. Crop warm hints to the
+  new forward target and resample by arc length; check full rejoining curves for
+  swept collisions, unnecessary lateral excursion and backward task progress.
+- Native soft trajectory limits are followed by shared bounded wheel projection,
+  exact swept-footprint validation and temporal/braking admission before execution.
+- Version 4 closes collision intervals that enter the scanned prefix but exit
+  beyond its 2/3 boundary, samples polygon edges at half-map-resolution, refreshes
+  missing collision directions before early L-BFGS termination, and avoids
+  repeating an unchanged unconstrained optimum. Reference and alternate hints
+  use arc-length sampling and distance-based knot timing. Native spatial queries
+  use a reference-guided footprint heading consistent with the XY search state;
+  the actual-yaw swept wheel and temporal admission checks remain mandatory.
+
+The source manager/FSM under upstream/ is reference material, not a separately
+running upstream ROS node. The active manager is ScanReferencePlanner and the
+shared navigator preserves the task reference across local failures. This is
+a ROS2 wheel reference-mode integration, not a reproduction of the entire
+upstream quadruped sensing, control or simulator system.
+
+2026-10-28 temporal-obstacle port: the actual cubic-curve distance penalty
+and its analytic basis gradient are adapted from company simulation commit
+2d7d3d76e2232db339cbe86983aa4965a7cb6d73. Rebound, refinement and final
+curve validation query the same observation-derived obstacle model at actual
+trajectory time. A slower boundary-state initialization changes arrival time
+without changing safety limits. The independent SCAN2 core remains unchanged.
+
+Head-on follow-up: suppress the extra planar route-guide objective only when
+that candidate predicts an occupied reference corridor, restoring it when clear.
+Use candidate knot times for guide occupancy and retain both lateral seeds
+within the initialization budget. Public safety escape/braking is unchanged.
+
+Three-floor follow-up (2026-10-29): initialize rebound search from the current
+observed occupancy and check forward targets against observation-derived
+arrival occupancy. Temporal rebound/refinement validation covers the whole
+curve. XYZ exports use their executed norm limits rather than forcing a soft
+per-axis refinement first. Exact geometry is conservatively culled by world
+AABBs. The adapter checks alternative execution-prefix/brake combinations,
+and public escape recovery reprojects near the measured pose on the original
+task route. No patrol schedule is passed to planning; safety bounds remain.
+
+Ackermann endpoint follow-up (2026-11-05): optional fixed endpoint-control
+counts preserve departure/arrival tangents inside the same SCAN rebound and
+refinement solve. Defaults remain three controls at each end; the original
+point-model path does not enable this vehicle-only boundary policy.
+2026-11-05: Optional Ackermann curvature and steering-rate costs in both native
+optimization stages; point-mode objectives retain zero vehicle cost.
+
+Ackermann temporal integration (2026-11-06, isolated offline candidate):
+- Vehicle mode uses the same native timed B-spline initialization, Rebound,
+  conditional time adjustment and Refine stages. Curvature, analytic steering
+  rate, 3D speed, longitudinal/lateral acceleration and oriented-body distance
+  participate in both optimization stages. The wrapper translates the height
+  anchor and admits the native timed export; it has no independent normal
+  endpoint curve or geometric-curve speed allocator. Emergency braking remains
+  a separate safety action and cannot authorize a failed normal plan.
+- Native polynomial initialization fixes cruise-junction P/V/A explicitly.
+  Its initial timing considers reference curvature. Boundary fitting fixes the
+  requested endpoint P/V/A before fitting interior controls. Vehicle time
+  refinement is a single conditional native stage; original point timing is
+  retained. The soft lateral preference can be raised to the measured initial
+  lateral acceleration; physical admission is never relaxed.
+- Control spacing comes from the existing SCAN configuration. Dense final
+  curve/body checks remain independent of control spacing. Accepted vehicle
+  continuation retains the exported native knot timestamps at the interface.
+- Equivalent performance changes precompute cubic derivatives and body-query
+  constants, merge duplicate quadrature endpoints, bound pure distance queries
+  outside the inactive penalty range, precompute route metric segments, and
+  use a stack workspace plus binary knot lookup for De Boor evaluation.
+  Nonuniform knots and general-degree/dimension evaluation remain supported.
+  Independent previous-algorithm comparisons cover distances, gradients and
+  spline evaluation. These are integration changes, not unchanged upstream SCAN.

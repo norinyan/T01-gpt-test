@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>local_planning</name>
+  <version>0.1.0</version>
+  <description>SCAN/差速局部规划、车辆约束、时间跟踪与动态障碍制动检查</description>
+  <maintainer email="hfun@example.com">hfun</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>yaml-cpp</depend>
+  <depend>global_planning</depend>
+  <depend>rclcpp</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>planning_interfaces</depend>
+  <depend>mapping_interfaces</depend>
+  <!-- PA002 uses fresh wheel feedback for signed linear motion. -->
+  <depend>yy_msgs</depend>
+  <depend>eigen</depend>
+  <depend>visualization_msgs</depend>
+  <depend>tf2_ros</depend>
+  <!-- 与全局规划复用相同的原始里程计转换。 -->
+  <depend>tf2_geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>sensor_msgs</depend>
+  <!-- 数值测试不启动底盘桥。 -->
+  <test_depend>ament_cmake_gtest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

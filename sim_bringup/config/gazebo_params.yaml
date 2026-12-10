@@ -1,0 +1,5 @@
+# gzserver 的 ROS 参数：/clock 默认只有 10 Hz，使用仿真时间的节点定时器会被限制。
+# 提高到 200 Hz，运动学车辆节点才能按 50 Hz 发布 /robot/odom（与实车底盘指令周期一致）。
+gazebo:
+  ros__parameters:
+    publish_rate: 200.0

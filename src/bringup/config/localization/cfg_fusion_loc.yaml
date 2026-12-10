@@ -1,0 +1,155 @@
+wrapper:
+  # 原始激光 PointCloud2 输入话题，需保留每点相对时间用于去畸变。
+  lidar_topic: /lidar_rawdata
+  # 激光近端盲区剔除半径，m。
+  lidar_blind: 0.5
+  # 激光点保留的最大距离，m。
+  lidar_maxrange: 55.0
+  # 雷达扫描线数，用于驱动数据解释；应与设备型号一致。
+  lidar_line_num: 96
+  # 原始激光按点序抽样间隔；调大减少计算与点密度。
+  point_gap_num: 2
+
+  # 主 IMU 输入话题，sensor_msgs/Imu。
+  imu_topic: /imu_data
+  # 视觉辅助输入的前相机 Image 话题。
+  image_topic: /camera/front_rgb/rgbdata/image
+  # 旧轮速封装入口话题；新轮速门控参数在 wheel_observation 中。
+  wheel_topic: /wheel_status
+  # 两轮轮距，m；须与机器人安装几何一致。
+  wheel_track_width: 0.474
+
+  # RTK 输入话题；仅 use_rtk=true 时使用。
+  rtk_topic: /gps_
+  # 是否接入 RTK 外部定位观测。
+  use_rtk: false
+  rtk_data_type: 0 # 1 novatel_msgs/INSPVAX  2 sensor_msgs/NavSatFix 3 nav_msgs/Odometry
+
+  # 是否记录定位轨迹文件；运行输出位置由定位模块决定。
+  save_pose: true
+  # TF读取失败时备用：激光系到IMU系的4×4齐次变换，行优先；平移m，旋转无量纲。
+  T_imu_lidar: [0.0, 0.0, 1.0, 0.1145,  
+                0.0, -1.0, 0.0, 0.0,
+                1.0, 0.0, 0.0, 0.298,
+                  0, 0, 0, 1]
+  # 天线系到 IMU 系的4×4齐次变换，行优先；平移 m。
+  T_imu_ant: [1.0, 0.0, 0.0, 0.0, 
+              0.0, 1.0, 0.0, 0.0, 
+              0.0, 0.0, 1.0, 0.0,
+              0.0, 0.0, 0.0, 1.0]
+  # 左轮系到 IMU 系的4×4齐次变换，行优先；平移 m。
+  T_imu_left_wheel: [ 1.0, 0.0, 0.0, 0.237 ,
+                      0.0, 1.0, 0.0, 0.0,
+                      0.0, 0.0, 1.0, -0.23117,
+                      0.0, 0.0, 0.0, 1.0]
+  # 右轮系到 IMU 系的4×4齐次变换，行优先；平移 m。
+  T_imu_right_wheel: [ 1.0, 0.0, 0.0, -0.237 ,
+                      0.0, 1.0, 0.0, 0.0,
+                      0.0, 0.0, 1.0, -0.23117,
+                      0.0, 0.0, 0.0, 1.0]
+wheel_observation:
+  # 该辅助观测的启用开关；关闭仅跳过所在参数段的辅助功能。
+  enabled: true
+  # yy_msgs 轮速反馈输入话题。
+  topic: /wheel_status
+  # 轮速观测更新频率上限，Hz。
+  update_rate_hz: 50.0
+  # 轮速观测速度标准差，m/s；越大对轮速约束越弱。
+  speed_stddev: 0.06
+  # 轮速观测最大年龄，s。
+  max_age_sec: 0.05
+  # 轮子安装动态 TF 的最大允许年龄，s。
+  max_tf_age_sec: 0.1
+  # 轮速门控允许的加速度模长偏离重力阈值，m/s²。
+  gravity_deviation: 6.0
+  # 轮速观测允许的机身倾角上限，rad。
+  max_tilt: 0.35
+  # 轮速观测允许的倾角变化速度上限，rad/s。
+  max_tilt_rate: 0.6
+  # 轮速推算与 IMU 角速度的最大偏差，rad/s。
+  max_yaw_rate_error: 0.4
+  # 轮速推算加速度与惯性运动的一致性误差上限，m/s²。
+  max_accel_error: 2.5
+  # 轮速与状态预测速度的一致性误差上限，m/s。
+  max_speed_error: 0.6
+  # 轮子安装/转腰运动速度上限，rad/s；运动过快时暂不用轮速约束。
+  max_mount_rate: 0.3
+  # 门控异常消失后重新接入轮速前的连续恢复时间，s。
+  recovery_sec: 0.5
+
+# 原 IMU 传播窗口完整时，四元数辅助去畸变/旋转初值；速度、零偏和 P 保留原 IESKF。
+attitude_icp:
+  # 该辅助观测的启用开关；关闭仅跳过所在参数段的辅助功能。
+  enabled: true
+  # IMU 四元数插值允许的最大相邻时间间隔，s。
+  max_interpolation_gap_sec: 0.05
+
+realtime:
+  # 实时 IMU 连续输入允许的最大间隔，s。
+  max_imu_gap_sec: 0.1
+  # 实时匹配校正允许的最大年龄，s；过旧校正不覆盖当前状态。
+  max_correction_age_sec: 2.0
+
+localization:
+  # 当前扫描匹配前的体素边长，m。
+  cur_scan_leaf_size: 0.2
+  # IMU 静止初始化观测时长，s。
+  imu_init_duration: 1.5
+  # 视觉辅助图片与所用状态的最大时间差，s。
+  image_max_gap_sec: 0.15
+  # 静态初始化/扫描上下文积累的帧数；键名拼写为既有接口。
+  static_accmulated_num: 55
+  # 静态积累点云的体素边长，m。
+  static_accmulated_leaf: 0.05
+  # 扫描上下文检索后送入精配准的候选数量。
+  query_topk: 4
+  
+map_engine:
+  # 定位参考地图降采样体素边长，m。
+  global_map_resolution: 0.15
+  # 定位先验 PCD 地图路径，相对 resource；应与感知参考地图坐标一致。
+  map_path: locmaps/static_dense_with_ground.pcd
+  # 局部匹配地图的搜索半径，m。
+  local_map_radius: 50.0
+  # 机器人累计移动达到此距离后重建局部地图，m。
+  local_map_rebuild_dist: 40.0
+  # 局部地图更新的扫描抽样间隔，帧。
+  local_map_skip_num: 1
+  # 扫描上下文数据库目录，相对 resource。
+  scan_contexts_dir_path: scan_context
+  # 扫描上下文径向环数；须与数据库生成参数一致。
+  scan_context_num_rings: 20
+  # 扫描上下文每环扇区数；须与数据库生成参数一致。
+  scan_context_num_sectors_per_ring: 60
+  # NDT 匹配体素边长，m。
+  ndt_cell_size: 0.4
+  # 一个 NDT 单元估计统计量所需的最少点数。
+  ndt_cell_min_points_num: 8
+
+rtk:
+  # RTK约束模式：0=位置和姿态，1=仅位置，2=仅姿态；use_rtk=false 时不生效。
+  rtk_type: 0
+  # RTK平移观测方差，按X/Y/Z三轴顺序，单位m²。
+  rtk_trans_noise:
+  - 0.001
+  - 0.001
+  - 0.001
+  # RTK姿态观测方差，按roll/pitch/yaw顺序，单位rad²。
+  rtk_rpy_noise:
+  - 0.0001
+  - 0.0001
+  - 0.0001
+
+ieskf:
+  # 是否在 IESKF 中估计加速度计与陀螺仪零偏。
+  update_ba_bg: true
+  # 陀螺仪过程噪声协方差参数；沿用 IESKF 实现的离散化方式。
+  cov_gyroscope: 0.001
+  # 加速度计过程噪声协方差参数；沿用 IESKF 实现的离散化方式。
+  cov_acceleration: 0.05
+  # 加速度计零偏随机游走协方差参数。
+  cov_bias_acceleration: 1e-3
+  # 陀螺仪零偏随机游走协方差参数。
+  cov_bias_gyroscope: 1e-4
+  # 滤波器期望 IMU 频率，Hz；用于时间离散化。
+  imu_hz: 200

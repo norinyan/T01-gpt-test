@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>bringup</name>
+  <version>0.1.0</version>
+  <description>Launch files and runtime configuration for system bringup.</description>
+  <maintainer email="jetson@todo.todo">jetson</maintainer>
+  <license>TODO: License declaration</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <!-- 导航语音只依赖低频状态消息及音频service。 -->
+  <depend>robot_interfaces</depend>
+  <depend>planning_interfaces</depend>
+  <depend>yaml-cpp</depend>
+  <!-- <exec_depend>lx_camera_ros</exec_depend>
+  <exec_depend>czs2f5768_camera</exec_depend> -->
+  <exec_depend>object_detection</exec_depend>
+  <exec_depend>stairs_detection_3d</exec_depend>
+  <!-- 左右相机测距为独立包，只复用定位点云及既有检测消息。 -->
+  <exec_depend>visual_obstacle_ranging</exec_depend>
+  <!-- 定位入口为 fusion_loc/localization_node，配置随 bringup 安装。 -->
+  <exec_depend>fusion_loc</exec_depend>
+  <exec_depend>perception_3d</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>t01_control_plot</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <!-- LCM Python 运行库见 tools/lcmbridge/requirements.txt。 -->
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+  <!-- T01 新速度契约携带导航来源与仲裁优先级。 -->
+  <depend>yy_msgs</depend>
+  <depend>nav_msgs</depend>
+  <!-- 手柄协调器按相同安装 TF 读取原始 IMU 定位。 -->
+  <exec_depend>tf2_ros_py</exec_depend>
+  <!-- 动态 TF 在 C++ 接收端分批取样，静态标定保持完整。 -->
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_msgs</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <exec_depend>sensor_msgs_py</exec_depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <exec_depend>local_planning</exec_depend>
+  <exec_depend>global_planning</exec_depend>
+  <exec_depend>static_param_pub</exec_depend>
+  <!-- 按 SN 选参及运动学加载由模型包提供。 -->
+  <exec_depend>robot_description</exec_depend>
+  <!-- 传感器及时间同步由 T01 平台提供。 -->
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

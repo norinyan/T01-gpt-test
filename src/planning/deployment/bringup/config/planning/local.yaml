@@ -1,0 +1,43 @@
+# 局部规划参数；车辆硬限制只在 robot.yaml 中配置。
+planner:
+  planning_range: 3.0       # 基础参考长度，m；按横偏、航偏及绕障需要在 3～5 m 内调整，另看前方 8 m 静态回归几何
+  replan_period: 0.2        # 5 Hz 调度；50 Hz 控制持续跟踪。完整求解预算包含快照，截止早于接入时刻。
+  clearance: 0.10          # 栅格膨胀之外的优化避障距离，m
+  smooth_weight: 1.0       # 样条平滑代价权重
+  collision_weight: 1.0    # 避障代价权重
+  route_weight: 1.0        # 参考路径贴合代价权重
+tracking_gains: {kx: 1.0, ky: 1.8, k_yaw: 2.0}
+trajectory_speed:
+  cruise_speed: 1.00
+  acceleration: 0.15
+  deceleration: 0.30
+  lateral_acceleration: 0.15
+# PA002 原地转向持续无反馈时，从航向目标逐步加角度；出现反馈后渐退，接管/换向立即清除。
+# 保持速度/加减速度限幅及碰撞检查；max_angle=0 可关闭，不影响阿克曼。
+heading_recovery:
+  wait: 0.8                  # s；同向发令且角速度/朝向均无明显响应的等待时间
+  max_angle: 0.1745329252     # rad；最多额外 10°，范围 0～0.35 rad
+  angle_rate: 0.0872664626    # rad/s；每秒最多增加 5° 航向参考
+# 障碍分三类：固有障碍（map.bin，不在此配置）、实时静态障碍（感知静态点云）、实时动态障碍（感知动态框）。
+obstacles:
+  dynamic_topic: /map_builder/dynamic_obstacles                 # 实时动态障碍框（ObstacleArray）
+  static_points_topic: /map_builder/static_occupied_points # 实时静态障碍点（PointCloud2）
+  static_status_topic: /map_builder/static_obstacles            # 与静态点云同一时间戳的框数组，只用其 observation_valid
+  perception_status_topic: /map_builder/observation_status     # 感知作废原因（JSON），只用于每 5 s 的日志统计
+  require_static_perception: true  # true：实时静态感知没有有效帧（启动后未收到或超过 static_timeout）时停车等待；只在离线调试时关
+  static_timeout: 2.0       # 实时静态点的有效期，s：超过此时间没有新的有效帧就清除旧的静态点（防止人走后留下"幽灵障碍"）；
+                            # require_static_perception 为 true 时同时停车等待
+  static_map_distance: 0.30 # 实时静态点离固有障碍点（水平）不超过此距离即视为地图已有、不再重复处理，m；
+                            # 需大于感知体素（0.2 m）中心偏差 + 定位误差，否则墙边会多出一层"实时静态点"使通道变窄
+  obstacle_timeout: 0.5    # 实时动态障碍框最大年龄，s；超过按没有动态障碍处理
+  prediction_time: 2.5      # 障碍位置匀速预测上限，s；不随速度膨胀，统一仅用 robot.yaml 的车体安全余量
+safety:
+  odom_timeout: 0.5
+  max_tracking_error: 0.50
+  block_timeout: 30.0
+goal:
+  position_tolerance: 0.05       # 终点位置容差，m（5 cm）
+  yaw_tolerance: 0.03490658503988659  # 终点朝向容差，rad（2°）
+  overshoot_tolerance: 0.10
+  near_tolerance: 0.50      # 终点前剩余路线已不够再规划（< 0.3 m）且停稳时：离终点不超过此距离算到达（原因"终点附近停车"），
+                            # 超过则立即报 FAILED（全局重规划），m；须 ≥ position_tolerance

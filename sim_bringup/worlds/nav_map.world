@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!-- 仿真场景：由真实地图生成的 nav_map。没有默认地面平面（地图地面高度在 z ≈ -1.4～-0.8）。 -->
+<sdf version="1.6">
+  <world name="nav_map">
+    <!-- 直接定义光源，不引用 model://sun，避免 Gazebo 去在线模型库下载 -->
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 30 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.3 -0.9</direction>
+    </light>
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.85 0.88 0.92 1</background>
+      <shadows>false</shadows>
+    </scene>
+    <physics type="ode">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>500</real_time_update_rate>
+    </physics>
+    <include>
+      <uri>model://nav_map</uri>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+    <!-- 提供 /gazebo/set_entity_state，运动学车辆节点用它摆放车的位姿 -->
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros><namespace>/gazebo</namespace></ros>
+      <update_rate>50.0</update_rate>
+    </plugin>
+    <gui>
+      <camera name="user_camera">
+        <pose>-36 -12 14 0 0.75 1.2</pose>
+      </camera>
+    </gui>
+  </world>
+</sdf>

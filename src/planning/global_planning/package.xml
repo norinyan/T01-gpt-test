@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>global_planning</name>
+  <version>0.1.0</version>
+  <description>全局规划：地图 map、机器人模型 robot_model、全局规划算法 pct（阿克曼混合 A* + 平滑）、全局规划节点 global_node、离线工具 build_map 和 plan_test</description>
+  <maintainer email="hfun@example.com">hfun</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>libpcl-all-dev</depend>
+  <depend>yaml-cpp</depend>
+  <depend>libssl-dev</depend>
+  <depend>rclcpp</depend>
+  <depend>ament_index_cpp</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>planning_interfaces</depend>
+  <depend>visualization_msgs</depend>
+  <!-- 在接收端把原始 IMU 定位换算到车辆模型的 base_link。 -->
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

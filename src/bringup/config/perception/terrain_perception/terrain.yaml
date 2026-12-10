@@ -1,0 +1,44 @@
+/**:
+  ros__parameters:
+    # Airy 安装高度和扶正坐标系的车旁参考地面高；地面检查在 ground_z 附近找种子。
+    # 必须与 base_link/imuMain_link 外参相符，否则真实地面可能被判为非地面。
+    sensor_height: 0.91
+    # 扶正局部坐标系的参考地面高度，m；用于寻找地面种子。
+    ground_z: 0.0
+    # 扶正局部点云保留的最低 Z，m。
+    roi_min_z: -2.0
+    # 扶正局部点云保留的最高 Z，m。
+    roi_max_z: 2.0
+    # 传感器近端剔除距离，m。
+    min_distance: 0.5
+    # 点云仅使用时间戳相差不超过 50 ms 的 IMU 姿态；超时等待新 IMU，避免旧姿态造假坡。
+    imu_max_age_ms: 50.0
+    # 当前 0.01 m 仅适合观察接近原始障碍轮廓；0.1 m 网格会向上取整为 1 格。
+    # 50 cm 车宽用于安全通行时，应设为至少 0.25 m；加 5 cm 裕量可设为 0.30 m。
+    robot_radius: 0.01
+    # 机器人从当前局部地面起高 1.5 m；高于车顶的回波不形成障碍膨胀。
+    robot_height: 1.50
+    # 允许通行地面的最大坡度，度。
+    max_slope_deg: 25.0
+    # 低于 6° 仍按普通地面展示；只把连续、拟合残差小的倾斜地面发布到 /terrain/slope。
+    slope_detect_min_deg: 6.0
+    # 轮式默认保守；切换到 biped 后允许 15 cm 单级台阶候选。
+    mobility_mode: wheeled
+    # 轮式模式允许的单级台阶高度，m。
+    wheel_step_height: 0.05
+    # 双足模式允许的单级台阶高度，m；需结合实际行走能力确认。
+    biped_step_height: 0.15
+    # 识别台阶候选所需的最小高度差，m。
+    step_detect_height: 0.08
+    # 机器人底部离地净空，m；用于地形通行判定。
+    ground_clearance: 0.25
+    # 判为坑洼的深度阈值，m。
+    pit_depth: 0.18
+    # 局部地面粗糙度上限，m。
+    roughness_limit: 0.04
+    # 高出局部地面达到此值才作为障碍，m。
+    obstacle_min_height: 0.12
+    # 地形障碍聚类的邻点距离，m。
+    cluster_tolerance: 0.35
+    # 地形障碍聚类前的体素边长，m。
+    cluster_voxel: 0.15

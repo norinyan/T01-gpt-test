@@ -1,0 +1,21 @@
+# 导航遥控按键；按完整 SN 精确匹配，T01_SN 优先于 sensors/calibration.yaml 的 robot_id。
+# SDK Joy 编号：A=buttons[0]、B=buttons[1]、Back=buttons[6]、Start=buttons[7]。
+# start_button/manual_button 填整数下标 0~10；其他实体按键请按该手柄 SDK 编号填写。
+# 启动键须先释放再按下；同时按下时接管键优先，手柄失联仍停止导航。
+default:
+  # 未列出的 SN（含 PA001）及无身份启动保留原映射。
+  start_button: 7
+  manual_button: 6
+
+robots:
+  T01PA00200001:
+    # 103 已升级轮式运控：A 接收 vel_cmd，B 退回手柄；Back 留给底层 recovery。
+    start_button: 0
+    manual_button: 1
+  T01PA00200003:
+    # # 107 保留之前的运控和导航按键。
+    # start_button: 7
+    # manual_button: 6
+    # 107 已升级轮式运控：A 接收 vel_cmd，B 退回手柄；Back 留给底层 recovery。
+    start_button: 0
+    manual_button: 1

@@ -1,0 +1,40 @@
+{
+  "scope": "One derived closed loop anchored to the second explicit world goal and a genuine near-180-degree world->base_link sample of the 20261125 recording. Not full bag replay. Z is projected to the current planning ground plus current model base height; XY and yaw are retained. The later 8cm displacement is a declared synthetic plant slip, not a recorded motion.",
+  "source_bag": "/home/hufn/lyp/路径规划算法调研/T01/goal_rotation_20261125_145709/bag/bag_0.db3",
+  "source_bag_sha256": "48cc56eda05b469e4b8735e428aac2b12cb6c1901bbdca4c8543aa5b7ec9f91d",
+  "goal_topic": "/goal_pose",
+  "goal_receipt": 1795589976.7327087,
+  "goal_stamp": 1795589976.7320929,
+  "goal_frame": "world",
+  "goal": [
+    4.669590473175049,
+    -0.16818641126155853,
+    0.0,
+    0.026509147609162103
+  ],
+  "start_topic": "/tf",
+  "start_transform": "world->base_link",
+  "start_receipt": 1795590044.0548053,
+  "start": [
+    4.783751386635981,
+    -0.13687002288197725,
+    -0.685606285586966,
+    -3.1328841493867436
+  ],
+  "initial_position_error_m": 0.1183783356166792,
+  "initial_yaw_error_deg": -178.98009826021237,
+  "disturbance": {
+    "trigger": "After final terminal phase is entered, physical linear/angular speed are below0.005 and heading is within2degrees; inject once before the next feedback callback and beforeARRIVED.",
+    "type": "translation forward in final heading",
+    "distance_m": 0.08
+  },
+  "acceptance": {
+    "position_tolerance_m": 0.05,
+    "yaw_tolerance_rad": 0.03490658503988659,
+    "maximum_reverse_speed_mps": 0.1,
+    "require_reverse": true,
+    "global_replan_requests": 0,
+    "arrived_hold_seconds": 3.0,
+    "no_reverse_during_normal_route": true
+  }
+}

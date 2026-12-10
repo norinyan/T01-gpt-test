@@ -1,0 +1,667 @@
+# RViz显示配置；同名属性在后续显示项中的单位和含义相同，仅首次出现处注释。
+# RViz面板列表，属于界面布局。
+Panels:
+  # RViz 插件类型；需安装对应显示/工具插件。
+  - Class: rviz_common/Displays
+    # 帮助区高度，像素；仅界面布局。
+    Help Height: 78
+    # 显示项、面板或工具的界面名称，可自由命名。
+    Name: Displays
+    Property Tree Widget:
+      # 属性面板展开状态；仅保存界面布局。
+      Expanded:
+        - /Global Options1
+        - /Fusion localization1
+        - /Fusion localization1/PointCloud21
+        - /Fusion localization1/PointCloud21/Topic1
+      # 面板分隔比例；仅界面布局。
+      Splitter Ratio: 0.7823529243469238
+    # 属性树高度，像素；仅界面布局。
+    Tree Height: 503
+  - Class: rviz_common/Selection
+    Name: Selection
+  - Class: rviz_common/Tool Properties
+    Expanded:
+      - /2D Goal Pose1
+    Name: Tool Properties
+    Splitter Ratio: 0.5886790156364441
+  - Class: rviz_common/Views
+    Expanded:
+      - /Current View1
+    Name: Views
+    Splitter Ratio: 0.5
+  - Class: rviz_common/Time
+    # RViz时间面板实验功能开关；不改变传感器时间戳。
+    Experimental: false
+    Name: Time
+    # 时间面板同步模式；不改变节点use_sim_time。
+    SyncMode: 0
+    # 时间面板同步参考显示项名称。
+    SyncSource: ""
+Visualization Manager:
+  Class: ""
+  # 显示项列表；这里只影响RViz订阅和绘制，不配置算法节点。
+  Displays:
+    # 显示透明度，0全透明、1不透明。
+    - Alpha: 0.5
+      # 网格单元边长，m。
+      Cell Size: 1
+      Class: rviz_default_plugins/Grid
+      # 固定 RGB 颜色，分量范围0～255。
+      Color: 160; 160; 164
+      # 该显示项是否订阅并绘制；打开图像显示会触发按需生成叠加图。
+      Enabled: true
+      # 路径或网格的线条绘制方式。
+      Line Style:
+        # 线条宽度，m；仅控制显示粗细。
+        Line Width: 0.029999999329447746
+        # 所在属性的实际取值；Topic下为话题名，其他位置按对应插件解释。
+        Value: Lines
+      Name: Grid
+      # 网格法向额外单元数量。
+      Normal Cell Count: 0
+      # 当前显示的平移偏移；三维位置单位m，只影响显示。
+      Offset:
+        # 所在属性组的X分量；三维位置单位m，窗口布局位置单位像素。
+        X: 0
+        # 所在属性组的Y分量；三维位置单位m，窗口布局位置单位像素。
+        Y: 0
+        # 所在属性组的Z分量；三维位置单位m，不用于修改输入障碍物的高度。
+        Z: 0
+      # 网格所在平面，例如XY。
+      Plane: XY
+      # 网格平面沿每轴的单元数量。
+      Plane Cell Count: 10
+      # 网格等显示项的参考TF坐标系。
+      Reference Frame: <Fixed Frame>
+      Value: true
+    - Class: rviz_default_plugins/Axes
+      Enabled: true
+      # 箭头/坐标轴显示长度，m，含义由当前显示插件决定。
+      Length: 1
+      Name: Axes
+      # 显示几何体的半径，m。
+      Radius: 0.02500000037252903
+      Reference Frame: world
+      Value: true
+    - Alpha: 1
+      # 是否从当前点云自动估计强度着色范围。
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        # 当前着色或显示属性的上界；单位由所在属性组决定。
+        Max Value: 15.691086769104004
+        # 当前着色或显示属性的下界；单位由所在属性组决定。
+        Min Value: -1.1760015487670898
+        Value: true
+      # 按坐标着色时选择的轴，X/Y/Z；不改变点云坐标。
+      Axis: Z
+      # 强度着色读取的点云字段名，需与 PointCloud2 fields 一致。
+      Channel Name: intensity
+      Class: rviz_default_plugins/PointCloud2
+      Color: 0; 255; 255
+      # 点云着色依据：FlatColor固定颜色，Intensity强度等。
+      Color Transformer: FlatColor
+      # 点云显示保留时间，s；0只保留当前消息，较大会产生历史叠影。
+      Decay Time: 0
+      Enabled: true
+      # 是否反转彩虹色带。
+      Invert Rainbow: false
+      # 色带上界对应的RGB颜色。
+      Max Color: 255; 255; 255
+      # 固定强度着色范围的上界；自动范围关闭时使用。
+      Max Intensity: 152
+      # 色带下界对应的RGB颜色。
+      Min Color: 0; 0; 0
+      # 固定强度着色范围的下界；自动范围关闭时使用。
+      Min Intensity: 0
+      Name: Registered scan
+      # 点云位置字段解释方式；XYZ读取x/y/z，不改变实测位置。
+      Position Transformer: XYZ
+      # 是否允许鼠标选中当前显示对象。
+      Selectable: true
+      # 点云点大小，像素；较大会增大显示覆盖范围。
+      Size (Pixels): 3
+      # 点云绘制体素/球体大小，m；不代表算法障碍尺寸。
+      Size (m): 0.009999999776482582
+      # 点云或路径的显示样式；仅改变渲染。
+      Style: Points
+      Topic:
+        # ROS订阅队列深度，条；较大可缓存更多历史消息。
+        Depth: 5
+        # 订阅持久性：Transient Local可接历史快照，Volatile只收新消息。
+        Durability Policy: Volatile
+        # 等待TF可用的显示消息过滤队列大小，条。
+        Filter size: 10
+        # 订阅历史策略；Keep Last仅缓存最近Depth条。
+        History Policy: Keep Last
+        # 订阅可靠性；Best Effort可匹配传感器最佳努力输出，Reliable要求可靠发布。
+        Reliability Policy: Reliable
+        Value: /lio/cloud_world
+      # 视图是否使用全局Fixed Frame作为参考。
+      Use Fixed Frame: true
+      # 是否使用彩虹色带进行数值着色。
+      Use rainbow: true
+      Value: true
+    - Alpha: 0.8999999761581421
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz_default_plugins/PointCloud2
+      Color: 160; 160; 160
+      Color Transformer: FlatColor
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 255
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: PCD map
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 1
+      Size (m): 0.009999999776482582
+      Style: Points
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /lio/global_map
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
+    - Alpha: 1
+      # 保留的历史路径/消息数量；调大会增加内存和绘制负载。
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 25; 255; 0
+      Enabled: true
+      # 箭头头部直径，m。
+      Head Diameter: 0.30000001192092896
+      # 箭头头部长度，m。
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
+      Line Style: Lines
+      Line Width: 0.029999999329447746
+      Name: Localization trajectory
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      # 路径姿态标记的RGB颜色。
+      Pose Color: 255; 85; 255
+      # 路径姿态显示方式，例如坐标轴或箭头。
+      Pose Style: None
+      Radius: 0.029999999329447746
+      # 箭头杆直径，m。
+      Shaft Diameter: 0.10000000149011612
+      # 箭头杆长度，m。
+      Shaft Length: 0.10000000149011612
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /fusion_path
+      Value: true
+    - Alpha: 0.6499999761581421
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 255; 255
+      Color Transformer: RGB8
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 4096
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: Planning environment map
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 3
+      Size (m): 0.18000000715255737
+      Style: Flat Squares
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /planning/map
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 255; 170; 0
+      Enabled: true
+      Head Diameter: 0.30000001192092896
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
+      Line Style: Billboards
+      Line Width: 0.07999999821186066
+      Name: Global planned path
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Color: 255; 85; 255
+      Pose Style: None
+      Radius: 0.029999999329447746
+      Shaft Diameter: 0.10000000149011612
+      Shaft Length: 0.10000000149011612
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /planning/global_path
+      Value: true
+    - Alpha: 1
+      Buffer Length: 1
+      Class: rviz_default_plugins/Path
+      Color: 255; 0; 255
+      Enabled: true
+      Head Diameter: 0.30000001192092896
+      Head Length: 0.20000000298023224
+      Length: 0.30000001192092896
+      Line Style: Billboards
+      Line Width: 0.11999999731779099
+      Name: SCAN local trajectory
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Pose Color: 255; 85; 255
+      Pose Style: None
+      Radius: 0.029999999329447746
+      Shaft Diameter: 0.10000000149011612
+      Shaft Length: 0.10000000149011612
+      Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /planning/local_trajectory
+      Value: true
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz_default_plugins/PointCloud2
+      Color: 80; 120; 255
+      Color Transformer: FlatColor
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 4096
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: Static obstacle clusters
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 6
+      Size (m): 0.07999999821186066
+      Style: Points
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /map_builder/static_clusters_above_ground
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Autocompute Value Bounds:
+        Max Value: 10
+        Min Value: -10
+        Value: true
+      Axis: Z
+      Channel Name: intensity
+      Class: rviz_default_plugins/PointCloud2
+      Color: 255; 235; 0
+      Color Transformer: FlatColor
+      Decay Time: 0
+      Enabled: true
+      Invert Rainbow: false
+      Max Color: 255; 255; 255
+      Max Intensity: 4096
+      Min Color: 0; 0; 0
+      Min Intensity: 0
+      Name: Dynamic obstacle clusters
+      Position Transformer: XYZ
+      Selectable: true
+      Size (Pixels): 6
+      Size (m): 0.07999999821186066
+      Style: Points
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /map_builder/dynamic_clusters_above_ground
+      Use Fixed Frame: true
+      Use rainbow: true
+      Value: true
+    # 视觉接地点使用与激光障碍物一致的点云显示，独立 topic 避免覆盖激光结果。
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Visual dynamic obstacle contacts
+      Enabled: false
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Color: 255; 180; 25
+      Size (Pixels): 8
+      Size (m): 0.08
+      Style: Points
+      Decay Time: 0
+      Topic:
+        Value: /visual_obstacles/dynamic_points
+        Depth: 1
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Visual obstacle boxes and range
+      Enabled: true
+      Topic:
+        Value: /visual_obstacles/markers
+        Depth: 1
+        Durability Policy: Volatile
+        Reliability Policy: Reliable
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Dynamic obstacles used by local planner
+      Namespaces:
+        {}
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /planning/local_obstacles
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Tracking Paths
+      Enabled: true
+      Topic:
+        Value: /sim/tracking_debug/markers
+        Reliability Policy: Reliable
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Depth: 1
+    - Class: rviz_common/Group
+      Displays:
+        # 里程计显示保留下一姿态所需的最小转角，rad。
+        - Angle Tolerance: 0.10000000149011612
+          Class: rviz_default_plugins/Odometry
+          Covariance:
+            Orientation:
+              Alpha: 0.5
+              Color: 255; 255; 127
+              # 颜色显示方式，沿用所选插件的枚举。
+              Color Style: Unique
+              # 该显示或视图的TF参考系；不改写输入消息frame_id。
+              Frame: Local
+              Offset: 1
+              # 显示几何或协方差的缩放系数。
+              Scale: 1
+              Value: true
+            Position:
+              Alpha: 0.30000001192092896
+              Color: 204; 51; 204
+              Scale: 1
+              Value: true
+            Value: true
+          Enabled: true
+          # 里程计显示保留的历史姿态数量。
+          Keep: 1
+          Name: LidarFre
+          # 里程计显示保留下一姿态所需的最小平移，m。
+          Position Tolerance: 0.10000000149011612
+          Shape:
+            Alpha: 1
+            # 姿态坐标轴长度，m。
+            Axes Length: 1
+            # 姿态坐标轴半径，m。
+            Axes Radius: 0.10000000149011612
+            Color: 255; 25; 0
+            Head Length: 0.30000001192092896
+            # 箭头头部半径，m。
+            Head Radius: 0.10000000149011612
+            Shaft Length: 1
+            # 箭头杆半径，m。
+            Shaft Radius: 0.05000000074505806
+            Value: Axes
+          Topic:
+            Depth: 5
+            Durability Policy: Volatile
+            Filter size: 10
+            History Policy: Keep Last
+            Reliability Policy: Reliable
+            Value: /fusion_odom
+          Value: true
+      Enabled: true
+      Name: Localization pose (IMU)
+    - Class: rviz_common/Group
+      Displays:
+        - Alpha: 1
+          Buffer Length: 1
+          Class: rviz_default_plugins/Path
+          Color: 25; 255; 0
+          Enabled: true
+          Head Diameter: 0.30000001192092896
+          Head Length: 0.20000000298023224
+          Length: 0.30000001192092896
+          Line Style: Lines
+          Line Width: 0.029999999329447746
+          Name: Path
+          Offset:
+            X: 0
+            Y: 0
+            Z: 0
+          Pose Color: 255; 85; 255
+          Pose Style: None
+          Radius: 0.029999999329447746
+          Shaft Diameter: 0.10000000149011612
+          Shaft Length: 0.10000000149011612
+          Topic:
+            Depth: 5
+            Durability Policy: Volatile
+            Filter size: 10
+            History Policy: Keep Last
+            Reliability Policy: Reliable
+            Value: /fusion_path
+          Value: true
+        - Alpha: 1
+          Buffer Length: 1
+          Class: rviz_default_plugins/Path
+          Color: 25; 255; 0
+          Enabled: true
+          Head Diameter: 0.30000001192092896
+          Head Length: 0.20000000298023224
+          Length: 0.30000001192092896
+          Line Style: Lines
+          Line Width: 0.029999999329447746
+          Name: Path
+          Offset:
+            X: 0
+            Y: 0
+            Z: 0
+          Pose Color: 255; 85; 255
+          Pose Style: None
+          Radius: 0.029999999329447746
+          Shaft Diameter: 0.10000000149011612
+          Shaft Length: 0.10000000149011612
+          Topic:
+            Depth: 5
+            Durability Policy: Volatile
+            Filter size: 10
+            History Policy: Keep Last
+            Reliability Policy: Reliable
+            Value: /realtime_path
+          Value: true
+        - Alpha: 1
+          Autocompute Intensity Bounds: true
+          Autocompute Value Bounds:
+            Max Value: 10
+            Min Value: -10
+            Value: true
+          Axis: Z
+          Channel Name: intensity
+          Class: rviz_default_plugins/PointCloud2
+          Color: 255; 255; 255
+          Color Transformer: ""
+          Decay Time: 0
+          Enabled: false
+          Invert Rainbow: false
+          Max Color: 255; 255; 255
+          Max Intensity: 4096
+          Min Color: 0; 0; 0
+          Min Intensity: 0
+          Name: PointCloud2
+          Position Transformer: ""
+          Selectable: true
+          Size (Pixels): 3
+          Size (m): 0.009999999776482582
+          Style: Flat Squares
+          Topic:
+            Depth: 5
+            Durability Policy: Volatile
+            Filter size: 10
+            History Policy: Keep Last
+            Reliability Policy: Reliable
+            Value: /lio/global_map
+          Use Fixed Frame: true
+          Use rainbow: true
+          Value: false
+      Enabled: true
+      Name: Fusion localization
+  Enabled: true
+  Global Options:
+    # 三维视窗背景 RGB，分量范围0～255。
+    Background Color: 5; 0; 26
+    # 所有三维显示变换到的固定坐标系，必须与地图和障碍输出一致。
+    Fixed Frame: world
+    # RViz渲染频率上限，Hz；不是感知输出频率。
+    Frame Rate: 30
+  Name: root
+  # 鼠标交互工具列表；其中目标/初始位姿工具可以发布ROS消息。
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      # 是否隐藏没有活动发布者的对象。
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+      # 路径线条固定RGB颜色。
+      Line color: 128; 128; 0
+    - Class: rviz_default_plugins/SetInitialPose
+      # 2D初始位姿工具发布的X方向位置方差，m²。
+      Covariance x: 0.25
+      # 2D初始位姿工具发布的Y方向位置方差，m²。
+      Covariance y: 0.25
+      # 2D初始位姿工具发布的偏航角方差，rad²。
+      Covariance yaw: 0.06853891909122467
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /goal_pose
+    - Class: sim_bringup/TrackingDebug
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      # 轨道相机到焦点的距离，m。
+      Distance: 100
+      Enable Stereo Rendering:
+        # 立体观察左右眼间距，m。
+        Stereo Eye Separation: 0.05999999865889549
+        # 立体观察焦距，m。
+        Stereo Focal Distance: 1
+        # 是否交换立体观察左右眼。
+        Swap Stereo Eyes: false
+        Value: false
+      Focal Point:
+        X: -10
+        Y: 4
+        Z: 0.3354141116142273
+      # 焦点标记是否保持固定显示尺寸。
+      Focal Shape Fixed Size: false
+      # 焦点标记的显示大小；仅影响观察视图。
+      Focal Shape Size: 0.05000000074505806
+      # 是否反转当前视图的Z轴观察方向；不修改消息坐标。
+      Invert Z Axis: false
+      Name: Current View
+      # 视图近裁剪距离，m；过大时近处物体会看不到。
+      Near Clip Distance: 0.009999999776482582
+      # 当前轨道视图的俯仰角，rad。
+      Pitch: 1.2000000476837158
+      # 轨道相机跟随的TF目标坐标系。
+      Target Frame: <Fixed Frame>
+      Value: Orbit (rviz)
+      # 当前轨道视图的偏航角，rad。
+      Yaw: 3.160402536392212
+    # 保存的视角列表；不影响机器人状态。
+    Saved: ~
+Window Geometry:
+  Displays:
+    # 面板折叠状态；仅界面布局。
+    collapsed: false
+  # 窗口高度，像素；不表示障碍物高度。
+  Height: 800
+  # 是否隐藏左侧停靠面板。
+  Hide Left Dock: false
+  # 是否隐藏右侧停靠面板。
+  Hide Right Dock: false
+  # Qt生成的窗口布局编码；由RViz保存，不手动修改。
+  QMainWindow State: 000000ff00000000fd00000004000000000000029c00000282fc0200000008fb0000001200530065006c0065006300740069006f006e00000001e10000009b0000005c00fffffffb0000001e0054006f006f006c002000500072006f007000650072007400690065007302000001ed000001df00000185000000a3fb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb000000100044006900730070006c006100790073010000003d00000282000000c900fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261000000010000010000000282fc0200000003fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000000a00560069006500770073010000003d00000282000000a400fffffffb0000001200530065006c0065006300740069006f006e010000025a000000b200000000000000000000000200000490000000a9fc0100000001fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000005000000003efc0100000002fb0000000800540069006d0065010000000000000500000002fb00fffffffb0000000800540069006d00650100000000000004500000000000000000000001580000028200000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Selection:
+    collapsed: false
+  Time:
+    collapsed: false
+  Tool Properties:
+    collapsed: false
+  Views:
+    collapsed: false
+  # 窗口宽度，像素；不表示机器人或障碍尺寸。
+  Width: 1280
+  X: 320
+  Y: 175

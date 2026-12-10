@@ -1,0 +1,5 @@
+std_msgs/Header header
+bool left_foot_contact
+bool right_foot_contact
+float64 left_foot_force
+float64 right_foot_force

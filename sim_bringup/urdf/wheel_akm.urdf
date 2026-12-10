@@ -1,0 +1,300 @@
+<?xml version="1.0"?>
+<!-- 生成脚本未保留；改动时注意与 robot.yaml 的尺寸、bringup 外参一致 -->
+<robot name="wheel_akm">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.3596124623750732 0.00156829198504152 0.0439219098701147" rpy="0 0 0" />
+      <mass value="5.46103195024466" />
+      <inertia ixx="0.0341508088531725" ixy="-5.47558607514105E-06" ixz="5.12081376811511E-07" iyy="0.077385076761577" iyz="-1.61063629136711E-06" izz="0.109715050399458" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sim_bringup/meshes/wheel_akm/base_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.741176470588235 0.901960784313726 0.956862745098039 1" />
+      </material>
+    </visual>
+  </link>
+  <link name="lb_wheel_link">
+    <inertial>
+      <origin xyz="8.36835138722652E-07 -0.00342999982378706 -2.96872888082278E-06" rpy="0 0 0" />
+      <mass value="0.456418795825616" />
+      <inertia ixx="0.00129841436076177" ixy="-6.01131370351809E-08" ixz="2.43007715342763E-08" iyy="0.00244027942859642" iyz="-2.81376711468704E-09" izz="0.00129845523647505" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sim_bringup/meshes/wheel_akm/lb_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="lb_wheel_joint" type="continuous">
+    <origin xyz="-0.304491119929346 0.259191299292908 0.0449989999999978" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="lb_wheel_link" />
+    <axis xyz="0 -1 0" />
+  </joint>
+  <link name="rb_wheel_link">
+    <inertial>
+      <origin xyz="-8.36838943977375E-07 0.00342999982337544 -2.96871938666038E-06" rpy="0 0 0" />
+      <mass value="0.456418795841581" />
+      <inertia ixx="0.00129841436062444" ixy="-6.01131537627299E-08" ixz="-2.43007651731468E-08" iyy="0.0024402794284114" iyz="2.81380789358764E-09" izz="0.00129845523643883" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sim_bringup/meshes/wheel_akm/rb_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.741176470588235 0.901960784313726 0.956862745098039 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="rb_wheel_joint" type="continuous">
+    <origin xyz="-0.304463119929348 -0.259522700707092 0.0449989999999978" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="rb_wheel_link" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="left1_link">
+    <inertial>
+      <origin xyz="5.51544276916616E-09 0.0147356305236095 -0.031506961905034" rpy="0 0 0" />
+      <mass value="0.0871302221739116" />
+      <inertia ixx="5.3517572766116E-05" ixy="5.40203853372506E-12" ixz="-6.58727402696931E-12" iyy="4.29068264448891E-05" iyz="-2.35715444494149E-07" izz="5.01875161028647E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sim_bringup/meshes/wheel_akm/left1_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.741176470588235 0.901960784313726 0.956862745098039 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="left1_joint" type="revolute">
+    <origin xyz="0.289297880070653 0.162834299292906 0.0711999999999999" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="left1_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.52" upper="0.52" effort="0" velocity="0" />
+  </joint>
+  <link name="lf_wheel_link">
+    <inertial>
+      <origin xyz="-1.08112324928022E-05 -0.000997354446081733 -3.40928467553597E-06" rpy="0 0 0" />
+      <mass value="0.453923897773642" />
+      <inertia ixx="0.00129994212021918" ixy="-5.70884988318329E-08" ixz="-2.06931639169823E-08" iyy="0.00243922513867318" iyz="-1.27200689062723E-09" izz="0.00129993538678745" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sim_bringup/meshes/wheel_akm/lf_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="lf_wheel_joint" type="continuous">
+    <origin xyz="0 0.091957 -0.031686" rpy="0 0 0" />
+    <parent link="left1_link" />
+    <child link="lf_wheel_link" />
+    <axis xyz="0 -1 0" />
+  </joint>
+  <link name="right1_link">
+    <inertial>
+      <origin xyz="1.59206681482615E-06 -0.0147356304375998 -0.0315069619050355" rpy="0 0 0" />
+      <mass value="0.0871302221738955" />
+      <inertia ixx="5.35175726402328E-05" ixy="1.15577968572864E-09" ixz="-1.89681195563151E-11" iyy="4.2906826570777E-05" iyz="2.35715443820803E-07" izz="5.01875161028745E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sim_bringup/meshes/wheel_akm/right1_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.741176470588235 0.901960784313726 0.956862745098039 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="right1_joint" type="revolute">
+    <origin xyz="0.289297880070607 -0.163165700707053 0.0711999999999999" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="right1_link" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.52" upper="0.52" effort="0" velocity="0" />
+  </joint>
+  <link name="rf_wheel_link">
+    <inertial>
+      <origin xyz="9.94850877467091E-06 0.000997357189352788 4.02425503458204E-06" rpy="0 0 0" />
+      <mass value="0.453923899457485" />
+      <inertia ixx="0.00129992115967317" ixy="-2.6222791336253E-07" ixz="-3.68622232340792E-08" iyy="0.00243922509241007" iyz="2.59712221026958E-08" izz="0.00129995638894646" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://sim_bringup/meshes/wheel_akm/rf_wheel_link.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+  </link>
+  <joint name="rf_wheel_joint" type="continuous">
+    <origin xyz="2.4000000044988E-05 -0.0919570000000404 -0.0317010000000001" rpy="0 0 0" />
+    <parent link="right1_link" />
+    <child link="rf_wheel_link" />
+    <axis xyz="-0.000108416280945453 0.999999994122955 0" />
+  </joint>
+  <link name="lidar_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.05" length="0.06" />
+      </geometry>
+      <material name="lidar_black">
+        <color rgba="0.1 0.1 0.1 1" />
+      </material>
+    </visual>
+    <inertial>
+      <mass value="0.05" />
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5" />
+    </inertial>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <origin xyz="0.1414679 -0.0552725 0.91" rpy="3.141592654 -1.570796327 0" />
+    <parent link="base_link" />
+    <child link="lidar_link" />
+  </joint>
+  <link name="lidar_cap_link">
+    <inertial>
+      <mass value="0.05" />
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5" />
+    </inertial>
+  </link>
+  <joint name="lidar_cap_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 -1.5707963268 0" />
+    <parent link="lidar_link" />
+    <child link="lidar_cap_link" />
+  </joint>
+  <gazebo reference="base_link">
+    <kinematic>true</kinematic>
+    <gravity>false</gravity>
+  </gazebo>
+  <gazebo reference="lb_wheel_link">
+    <kinematic>true</kinematic>
+    <gravity>false</gravity>
+  </gazebo>
+  <gazebo reference="rb_wheel_link">
+    <kinematic>true</kinematic>
+    <gravity>false</gravity>
+  </gazebo>
+  <gazebo reference="left1_link">
+    <kinematic>true</kinematic>
+    <gravity>false</gravity>
+  </gazebo>
+  <gazebo reference="lf_wheel_link">
+    <kinematic>true</kinematic>
+    <gravity>false</gravity>
+  </gazebo>
+  <gazebo reference="right1_link">
+    <kinematic>true</kinematic>
+    <gravity>false</gravity>
+  </gazebo>
+  <gazebo reference="rf_wheel_link">
+    <kinematic>true</kinematic>
+    <gravity>false</gravity>
+  </gazebo>
+  <gazebo reference="lidar_link">
+    <kinematic>true</kinematic>
+    <gravity>false</gravity>
+  </gazebo>
+  <gazebo reference="lidar_cap_link">
+    <kinematic>true</kinematic>
+    <gravity>false</gravity>
+  </gazebo>
+  <gazebo reference="lidar_link">
+    <sensor type="gpu_ray" name="airy_main">
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>600</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.141593</min_angle>
+            <max_angle>3.141593</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>86</samples>
+            <resolution>1</resolution>
+            <min_angle>0.000000</min_angle>
+            <max_angle>1.396263</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.1</min>
+          <max>60.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="airy_main" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <remapping>~/out:=/sim/lidar_main</remapping>
+        </ros>
+        <output_type>sensor_msgs/PointCloud2</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+  <gazebo reference="lidar_cap_link">
+    <sensor type="gpu_ray" name="airy_cap">
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>27</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.209440</min_angle>
+            <max_angle>0.209440</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>27</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.209440</min_angle>
+            <max_angle>0.209440</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.1</min>
+          <max>60.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </ray>
+      <plugin name="airy_cap" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <remapping>~/out:=/sim/lidar_cap</remapping>
+        </ros>
+        <output_type>sensor_msgs/PointCloud2</output_type>
+        <frame_name>lidar_cap_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+</robot>

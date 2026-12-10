@@ -1,0 +1,26 @@
+name: t01-gpt-test
+
+services:
+  dev:
+    image: t01-gpt-test:humble
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: host
+    shm_size: 1gb
+    environment:
+      DISPLAY: ${DISPLAY:-:0}
+      XAUTHORITY: /tmp/.docker.xauth
+      QT_X11_NO_MITSHM: "1"
+      LIBGL_ALWAYS_SOFTWARE: ${LIBGL_ALWAYS_SOFTWARE:-1}
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-74}
+      SIM_MAPS_DIR: ${SIM_MAPS_DIR:-/workspace/resource/simulation/pa001}
+    volumes:
+      - ..:/workspace
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${XAUTHORITY:-/dev/null}:/tmp/.docker.xauth:ro
+    working_dir: /workspace
+    stdin_open: true
+    tty: true

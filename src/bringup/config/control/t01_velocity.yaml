@@ -1,0 +1,7 @@
+# T01PA002 的运控接口；速度、角速度硬上限由 planning/robot.yaml 的当前型号提供。
+# source 固定为字符串 "1"（导航模块），不使用手柄来源或 LCM 的转向符号约定。
+t01_velocity_bridge:
+  ros__parameters:
+    output_topic: /vel_cmd       # yy_msgs/msg/Twist，运控需使用同版 hfun_contracts。
+    priority: 10                 # 导航默认优先级，范围 0～100；手柄默认 50，可接管导航。
+    command_timeout: 0.5         # s；规划速度中断后发送一次零速度，运控仍需自己的失联保护。

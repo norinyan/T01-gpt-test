@@ -1,0 +1,6 @@
+# 仅 T01PA002 启动；输入为 hfun_contracts 的 yy_msgs/JointFbArray，输出供 RSP 发布运动 TF。
+# waist_lift 当前按 URDF 零位 0 m，其他已知关节使用有效真实位置；未连接的机械臂不补零。
+t01_joint_feedback:
+  ros__parameters:
+    input_topic: /joint_status    # SDK 原始 yy_msgs/JointFbArray。
+    output_topic: /joint_tf   # RSP 的标准 sensor_msgs/JointState 输入，不能与原始反馈同名。

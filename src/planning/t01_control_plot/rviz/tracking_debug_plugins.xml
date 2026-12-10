@@ -1,0 +1,7 @@
+<library path="tracking_debug_tool">
+  <!-- Keep the class ID used by existing RViz configurations. -->
+  <class name="sim_bringup/TrackingDebug"
+         type="t01_control_plot::TrackingDebugTool" base_class_type="rviz_common::Tool">
+    <description>Show or hide the T01 position, linear velocity, and angular velocity plots.</description>
+  </class>
+</library>

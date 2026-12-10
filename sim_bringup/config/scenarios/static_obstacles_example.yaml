@@ -1,0 +1,39 @@
+# 实时静态障碍测试场景：停住的行人、地图里没有的箱子。
+#   bash sim_bringup/tools/obstacle_test.sh sim_bringup/config/scenarios/static_obstacles_example.yaml [--headless --exit]
+# 仿真感知（sim_perception.py）按实车规则划分动静：走着的人发动态框；停下 0.8 s 后进静态点云；
+# start 与 stop 相同的障碍物一出现就不动（新放的箱子），一直在静态点云里。
+# 坐标为 world，单位 m、m/s、s；改完直接重新运行，不用编译。
+
+start: [12.0, 4.0, -45]      # 起点 x, y, 车头朝向（度，0 朝东，90 朝北）
+goal: [-15.0, 1.0]           # 终点 x, y
+
+publish_rate: 10.0
+robot_stopped_speed: 0.02
+yield_distance: 0.5
+
+obstacles:
+  - name: 停住的行人           # 从路线南侧走上路线后站着不动：先是动态框，停下后转为实时静态点，测试绕行
+    size: [0.5, 0.5, 1.7]
+    start: [4.5, -2.5]
+    stop: [4.5, 0.25]
+    speed: 0.6
+    trigger_robot_x_below: 10.0
+    mode: stay
+
+  - name: 新放的箱子           # 地图里没有的静态障碍：一出现就不动，只在实时静态点云里
+    size: [0.6, 0.4, 0.8]
+    start: [-4.0, 0.9]
+    stop: [-4.0, 0.9]
+    speed: 0.5
+    trigger_robot_x_below: 2.0
+    mode: stay
+
+  - name: 挡门行人             # 走到门口挡住（转为静态），车停稳等 8 s 后原路返回（又变为动态），测试停车等待与恢复
+    size: [0.5, 0.5, 1.7]
+    start: [-12.5, 0.5]
+    stop: [-10.0, 0.2]
+    speed: 0.6
+    trigger_robot_x_below: -5.0
+    mode: block_then_return
+    hold_after_robot_stopped: 8.0
+    max_hold: 30.0

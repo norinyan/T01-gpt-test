@@ -1,0 +1,11 @@
+# 导航请求；空text会停止所有音频，正常事件只发送非空文案。
+string request_source  # 请求来源，例如NavigationVoice。
+string text            # 空字符串会停止所有音频。
+uint8 mode             # 0单次，1持续。
+uint8 priority         # 0~100，导航默认10。
+---
+# OK仅表示受理，不表示播放完成。
+uint16 OK=0
+uint16 REJECTED=1
+uint16 FAILED=2
+uint16 result_code

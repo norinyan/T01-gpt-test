@@ -1,0 +1,5 @@
+# Empty joint_names means all joints
+string[] joint_names
+---
+bool success
+string message

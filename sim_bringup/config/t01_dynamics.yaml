@@ -1,0 +1,21 @@
+controller_manager:
+  ros__parameters:
+    use_sim_time: true
+    update_rate: 250
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    t01_wheel_effort:
+      type: effort_controllers/JointGroupEffortController
+
+t01_wheel_effort:
+  ros__parameters:
+    joints: [wheel_left_Joint, wheel_right_Joint]
+
+t01_dynamics:
+  ros__parameters:
+    wheel_radius: 0.095       # m，实机模型定义的名义半径
+    reflected_inertia: 0.015 # kg·m²，仿真电机及减速器折算至轮轴的附加转动惯量
+    torque_limit: 12.0        # N·m，每轮仿真上限
+    speed_kp: 2.40           # N·m / (rad/s)
+    speed_ki: 1.20           # N·m / rad
+    cmd_timeout: 0.2         # s，断令后将轮速目标设为零

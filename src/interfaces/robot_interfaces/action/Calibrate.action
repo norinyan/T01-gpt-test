@@ -1,0 +1,8 @@
+# Empty sensors means all sensors
+string[] sensors
+---
+bool success
+string message
+---
+string current_sensor
+float64 progress

@@ -1,0 +1,38 @@
+# 规划地图说明。数据见同目录 map.bin，格式和读写代码见 global_planning/map.h
+format_version: 3
+frame_id: world
+resolution: 0.10000000000000001
+center: [-12.473495483398438, 5.6685380935668945]
+size:
+  nx: 609
+  ny: 222
+  layers: 1
+slices:
+  h0: -1.1000000000000001
+  dh: 0.5
+data:
+  file: map.bin
+  dtype: float32_le
+  order: [item, layer, x, y]
+  items: [cost, ground, ceiling, trav]
+  invalid: nan
+obstacles:
+  count: 61491
+  fields: [x, y, z]
+  offset_bytes: 2163168
+layer_floor: [""]
+provenance:
+  created: 2026-11-10T15:16:16Z
+  ground_file: ground.pcd
+  ground_h: -1.6
+  ground_sha256: 449202e3889f000f9f6fc881f2dc50ef4d7b11c837c899bc149c5ce2143e1bc3
+  inflation_radius: 0.36
+  initial_slices: 5
+  interval_min: 1.7
+  kept_slices: 4
+  obstacles_file: obstacles.pcd
+  obstacles_sha256: 6be749b5e5f95016d9adb012e21a8eb0ab3e0c0b11ed61ec847f4713586daeaa
+  safe_margin: 0.4
+  slope_max: 0.40
+  step_max: 0.16
+  tool: global_planning/build_map

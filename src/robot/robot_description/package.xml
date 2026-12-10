@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>robot_description</name>
+  <version>0.1.0</version>
+  <description>URDF/Xacro models, meshes and robot configs.</description>
+  <maintainer email="jetson@todo.todo">jetson</maintainer>
+  <license>TODO: License declaration</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <!-- 模型和运动学加载共用；参数归属 bringup，可视化入口归属 extrinsic_visualizer。 -->
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <!-- 用标准时间消息覆盖负时间戳拒绝，不启动底盘控制。 -->
+  <test_depend>builtin_interfaces</test_depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>urdf</depend>
+  <depend>ament_index_cpp</depend>
+  <!-- PA002 /joint_status 与底盘使用同版本的带名关节反馈。 -->
+  <depend>yy_msgs</depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <!-- 四元数和矩阵外参与 bringup 同义；复用现有 SciPy 转成 URDF RPY。 -->
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

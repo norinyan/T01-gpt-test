@@ -1,0 +1,56 @@
+# 测试专用：冻结 bringup@b567e14，匹配旧数值核心测试的几何与速度约束，不用于部署。
+# 只需选择机器人型号：T01PA001（阿克曼小车）或 T01PA002（差速机器人）。
+# 车端设置 T01_SN 时按 SN 自动识别型号；无 SN 的 x86 使用下面的 robot_type。
+# 两套参数相互独立、没有继承或覆盖；全局规划、局部规划、控制与感知统一读取。
+# 标定资源的完整机器人 ID 仍在 sensors/calibration.yaml 中选择。
+# 单位：长度 m、角度 rad、时间 s；base_link 的 X 向前、Y 向左、Z 向上。
+robot_type: T01PA002
+
+robots:
+  T01PA001:  # 阿克曼小车：保留原车辆参数。
+    model: ackermann
+    geometry:
+      front_extent: 0.44       # base_link 到车头
+      rear_extent: 0.40        # base_link 到车尾
+      half_width: 0.31         # 半车宽
+      height: 1.65             # 车身最高点离地高度
+      base_height: 0.046       # base_link 离地高度
+      ground_clearance: 0.04   # 车底净空
+      safety_margin: 0.05      # 水平安全余量
+    ackermann:
+      wheelbase: 0.594
+      min_turning_radius: 2.00
+      command_min_turning_radius: 1.30
+      steering_rate: 0.40
+      rear_axle_offset: [-0.304, 0.0, 0.045]
+      yaw_rate_gain: 0.70      # 原实测临时换算；只补偿发令角速度，不补偿时间延迟。
+    limits:
+      max_speed: 1.0
+      acceleration: 0.30
+      deceleration: 0.50
+      lateral_acceleration: 0.30
+    traversability:
+      max_step: 0.16
+      slope_max: 0.40
+
+  T01PA002:  # 差速机器人：以下速度为保守测试值，需实车确认。
+    model: differential
+    geometry:
+      front_extent: 0.44
+      rear_extent: 0.40
+      half_width: 0.31
+      height: 1.65
+      base_height: 0.32617     # 零位名义值；运行时必须读取 base_footprint TF，waist_lift 暂按零位。
+      ground_clearance: 0.04
+      safety_margin: 0.05
+    limits:
+      max_speed: 1.00          # 纵向发令上限，m/s；巡航速度另由 local.yaml 配置。
+      acceleration: 0.30      # 线加速度，m/s²
+      deceleration: 0.50      # 线减速度，m/s²
+      max_yaw_rate: 0.60       # 角速度绝对值上限，rad/s
+      angular_acceleration: 0.40  # 角加速度，rad/s²
+      angular_deceleration: 0.60  # 角减速度，rad/s²
+      lateral_acceleration: 0.30  # |v*w| 上限，m/s²
+    traversability:
+      max_step: 0.16
+      slope_max: 0.40

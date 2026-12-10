@@ -1,0 +1,112 @@
+/**:
+  ros__parameters:
+    # 是否允许保存 LIO 地图文件。
+    lio.map.save_map: true
+    # 地图保存前是否执行体素降采样。
+    lio.map.if_filter: true
+    # 地图保存目录；由建图运行入口解析输出根。
+    lio.map.save_map_dir: "map"
+    # 保存的地图文件名。
+    lio.map.map_name: "map.pcd"
+    # 保存地图时的降采样体素边长，m。
+    lio.map.ds_size: 0.25
+    # 自动保存间隔，按实现的扫描计数；-1 不周期保存，仅按停止/请求保存。
+    lio.map.save_interval: -1
+    lio.map.insert_min_translation: 0.2   # 插入新扫描的最小平移，m；与转角满足任一即可。
+    lio.map.insert_min_rotation_deg: 5.0  # 插入新扫描的最小转角，度；两阈值都为0时逐帧插入。
+
+    # 原始激光和外置 Yesense IMU 输入，分别为 PointCloud2、Imu。
+    lio.ros.lidar_topic: "/lidar_rawdata"
+    # 外置 IMU sensor_msgs/Imu 输入话题。
+    lio.ros.imu_topic: "/imu_data"
+
+    # Super-LIO 雷达类型枚举；8 对应本项目 Airy 适配。
+    lio.sensor.lidar_type: 8
+    # 雷达近端盲区剔除半径，m。
+    lio.sensor.blind: 0.3
+    # 雷达最大保留距离，m。
+    lio.sensor.maxrange: 15.0
+    # 按点序的抽样间隔；调大减少保留点数。
+    lio.sensor.filter_rate: 3
+    # 是否对扫描匹配输入做体素降采样。
+    lio.sensor.enable_downsample: true
+    lio.sensor.voxel_fliter_size: 0.4 # 扫描匹配降采样体素边长，m；fliter 为既有参数名。
+    # 当地重力加速度模长，m/s²。
+    lio.sensor.gravity_norm: 9.7946
+    # LI-Init 标定的 IMU 到激光时钟偏移，s。
+    lio.sensor.imu_time_offset: -0.019675
+    # IMU 类型枚举；须与雷达/外置 IMU 接入方式一致。
+    lio.sensor.imu_type: 1
+    lio.sensor.imu_na: 0.05                # 加速度计白噪声参数，沿用 Super-LIO 原生定义。
+    # 陀螺仪白噪声参数；按 Super-LIO 原生滤波噪声定义使用。
+    lio.sensor.imu_ng: 0.05
+    # 加速度计零偏随机游走噪声参数。
+    lio.sensor.imu_nba: 0.0001
+    # 陀螺仪零偏随机游走噪声参数。
+    lio.sensor.imu_nbg: 0.0001
+
+    # lio.extrinsic.lidar_imu 由启动入口从 resource 标定生成，不在此重复保存。
+
+    # Wheel speed in the filter (tight coupling): rear-axle velocity observation after each LiDAR
+    # update. Needs /wheel_odom (fused_localization wheel_speeds_to_odom, forward_axis x).
+    lio.wheel.enable: false              # 轮速紧耦合开关；需同时有下述轮式里程计输入。
+    # 轮式里程计输入 nav_msgs/Odometry 话题。
+    lio.wheel.topic: "/wheel_odom"
+    lio.wheel.time_offset: 0.019675      # same host -> LiDAR clock shift as the IMU (LI-Init)
+    lio.wheel.max_dt: 0.1                # wheel samples within this of the scan end are averaged
+    lio.wheel.sigma_forward: 0.05        # m/s
+    lio.wheel.sigma_lateral: 0.1         # m/s, Ackermann: no side slip at the rear axle
+    lio.wheel.sigma_vertical: 0.1        # m/s
+    lio.wheel.chi2_gate: 16.27           # 3 dof, p = 0.999: rejects spinning / slipping wheels
+    lio.wheel.slip_window: 0.5           # s: wheel speed vs forward speed of the LiDAR-updated poses
+    lio.wheel.slip_abs: 0.05             # m/s  allowed difference = slip_abs + slip_rel * |v_wheel|
+    lio.wheel.slip_rel: 0.15             #      (0.15 + 0.2 let slow spinning at standstill through)
+    lio.wheel.slip_holdoff: 1.0          # s: no wheel updates after a detected slip (slip comes in bursts)
+    lio.wheel.base_x: 0.0615             # imu -> base_link (MOUNTING.md)
+    # IMU 到轮式基准的安装平移 Y，m。
+    lio.wheel.base_y: 0.0
+    # IMU 到轮式基准的安装平移 Z，m。
+    lio.wheel.base_z: -0.9555
+    # IMU 到轮式基准的偏航安装角，rad。
+    lio.wheel.base_yaw: -0.0129
+    lio.wheel.rear_axle_x: -0.3045       # rear axle in base_link (URDF rear wheel joints)
+
+    # 雷达到机器人基准的安装参数：X/Y/Z平移为m，roll/pitch/yaw为度；按原接口应用旋转方向。
+    lio.extrinsic.odom_robo: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+    lio.hash_map.hash_capacity: 5000000    # 哈希地图容量上限，条目数；调大会增加内存。
+    lio.hash_map.vox_resolution: 0.4 # 哈希地图体素边长，m；变小会增加条目与计算量。
+
+    # 滤波器实现枚举；0 使用现有默认滤波器。
+    lio.kf.kf_type: 0
+    # 每次滤波观测更新的最大迭代次数。
+    lio.kf.kf_max_iterations: 4
+    # 初始化时是否执行重力方向对齐。
+    lio.kf.kf_align_gravity: true
+    # 滤波迭代收敛阈值，按滤波器状态增量范数判断。
+    lio.kf.kf_quit_eps: 0.001
+
+    # 是否发布旧 robot 输出接口；重定位覆盖配置可关闭。
+    lio.output.robot: true
+    # 是否发布 world 坐标的规划环境调试点云。
+    lio.output.plan_env_world: false
+    # 是否发布 body 坐标的规划环境调试点云。
+    lio.output.plan_env_body: false
+    # 是否发布多层地图调试接口。
+    lio.output.ml_map: false
+    # 是否发布旧规划器专用接口。
+    lio.output.planner: false
+    # 是否发布当前 LIO 地图点云。
+    lio.output.map: true
+    # 发布点云是否保留更密的测量点；会增加传输与显示负载。
+    lio.output.dense: true
+    lio.output.pub_step: 2 # 点云发布抽样间隔，帧；调大降低输出频率。
+
+    # 是否记录处理耗时统计。
+    lio.eva.timer: true
+
+    # Calibrated recurring platform surface envelope, in the IMU frame.
+    # Raw returns within 0.12m of the scan-estimated floor are always preserved.
+    lio.self_filter.voxel_size: 0.05
+    # IMU 系自身回波模板，连续的整数 X/Y/Z 索引三元组；保留离实测地面很近的原始点。
+    lio.self_filter.imu_voxels: [3, -7, -19, 3, -7, -18, 3, -7, -17, 3, -6, -19, 3, -6, -18, 3, -6, -17, 3, -5, -19, 3, -5, -18, 3, -5, -17, 3, -4, -19, 3, -4, -18, 3, -4, -17, 3, -3, -19, 3, -3, -18, 3, -3, -17, 3, -2, -19, 3, -2, -18, 3, -2, -17, 3, -1, -19, 3, -1, -18, 3, -1, -17, 3, 0, -19, 3, 0, -18, 3, 0, -17, 3, 1, -19, 3, 1, -18, 3, 1, -17, 3, 2, -19, 3, 2, -18, 3, 2, -17, 3, 3, -19, 3, 3, -18, 3, 3, -17, 3, 4, -19, 3, 4, -18, 3, 4, -17, 3, 5, -19, 3, 5, -18, 3, 5, -17, 3, 6, -19, 3, 6, -18, 3, 6, -17, 4, -7, -19, 4, -7, -18, 4, -7, -17, 4, -6, -19, 4, -6, -18, 4, -6, -17, 4, -5, -19, 4, -5, -18, 4, -5, -17, 4, -4, -19, 4, -4, -18, 4, -4, -17, 4, -3, -19, 4, -3, -18, 4, -3, -17, 4, -2, -19, 4, -2, -18, 4, -2, -17, 4, -1, -19, 4, -1, -18, 4, -1, -17, 4, 0, -19, 4, 0, -18, 4, 0, -17, 4, 1, -19, 4, 1, -18, 4, 1, -17, 4, 2, -19, 4, 2, -18, 4, 2, -17, 4, 3, -19, 4, 3, -18, 4, 3, -17, 4, 4, -19, 4, 4, -18, 4, 4, -17, 4, 5, -19, 4, 5, -18, 4, 5, -17, 4, 6, -19, 4, 6, -18, 4, 6, -17, 5, -7, -19, 5, -7, -18, 5, -7, -17, 5, -6, -19, 5, -6, -18, 5, -6, -17, 5, -5, -19, 5, -5, -18, 5, -5, -17, 5, -4, -19, 5, -4, -18, 5, -4, -17, 5, -3, -19, 5, -3, -18, 5, -3, -17, 5, -2, -19, 5, -2, -18, 5, -2, -17, 5, -1, -19, 5, -1, -18, 5, -1, -17, 5, 0, -19, 5, 0, -18, 5, 0, -17, 5, 1, -19, 5, 1, -18, 5, 1, -17, 5, 2, -19, 5, 2, -18, 5, 2, -17, 5, 3, -19, 5, 3, -18, 5, 3, -17, 5, 4, -19, 5, 4, -18, 5, 4, -17, 5, 5, -19, 5, 5, -18, 5, 5, -17, 5, 6, -19, 5, 6, -18, 5, 6, -17, 6, -7, -19, 6, -7, -18, 6, -7, -17, 6, -6, -19, 6, -6, -18, 6, -6, -17, 6, -5, -19, 6, -5, -18, 6, -5, -17, 6, -4, -19, 6, -4, -18, 6, -4, -17, 6, -3, -19, 6, -3, -18, 6, -3, -17, 6, -2, -19, 6, -2, -18, 6, -2, -17, 6, -1, -19, 6, -1, -18, 6, -1, -17, 6, 0, -19, 6, 0, -18, 6, 0, -17, 6, 1, -19, 6, 1, -18, 6, 1, -17, 6, 2, -19, 6, 2, -18, 6, 2, -17, 6, 3, -19, 6, 3, -18, 6, 3, -17, 6, 4, -19, 6, 4, -18, 6, 4, -17, 6, 5, -19, 6, 5, -18, 6, 5, -17, 6, 6, -19, 6, 6, -18, 6, 6, -17, 7, -7, -19, 7, -7, -18, 7, -7, -17, 7, -6, -19, 7, -6, -18, 7, -6, -17, 7, -5, -19, 7, -5, -18, 7, -5, -17, 7, -4, -19, 7, -4, -18, 7, -4, -17, 7, -3, -19, 7, -3, -18, 7, -3, -17, 7, -2, -19, 7, -2, -18, 7, -2, -17, 7, -1, -19, 7, -1, -18, 7, -1, -17, 7, 0, -19, 7, 0, -18, 7, 0, -17, 7, 1, -19, 7, 1, -18, 7, 1, -17, 7, 2, -19, 7, 2, -18, 7, 2, -17, 7, 3, -19, 7, 3, -18, 7, 3, -17, 7, 4, -19, 7, 4, -18, 7, 4, -17, 7, 5, -19, 7, 5, -18, 7, 5, -17, 7, 6, -19, 7, 6, -18, 7, 6, -17, 8, -7, -19, 8, -7, -18, 8, -7, -17, 8, -6, -19, 8, -6, -18, 8, -6, -17, 8, -5, -19, 8, -5, -18, 8, -5, -17, 8, -4, -19, 8, -4, -18, 8, -4, -17, 8, -3, -19, 8, -3, -18, 8, -3, -17, 8, -2, -19, 8, -2, -18, 8, -2, -17, 8, -1, -19, 8, -1, -18, 8, -1, -17, 8, 0, -19, 8, 0, -18, 8, 0, -17, 8, 1, -19, 8, 1, -18, 8, 1, -17, 8, 2, -19, 8, 2, -18, 8, 2, -17, 8, 3, -19, 8, 3, -18, 8, 3, -17, 8, 4, -19, 8, 4, -18, 8, 4, -17, 8, 5, -19, 8, 5, -18, 8, 5, -17, 8, 6, -19, 8, 6, -18, 8, 6, -17]

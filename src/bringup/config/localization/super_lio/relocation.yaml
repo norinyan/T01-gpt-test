@@ -1,0 +1,16 @@
+/**:
+  ros__parameters:
+    # Loaded after airy_external.yaml: keep its sensor topics and calibrated extrinsics.
+    lio.map.save_map: false
+    # 自动保存间隔，按实现的扫描计数；-1 不周期保存，仅按停止/请求保存。
+    lio.map.save_interval: -1
+    # 重定位时是否把新扫描写入已有地图；false 保持先验地图不变。
+    lio.relocation.update_map: false
+    # 是否发布旧 robot 输出接口；重定位覆盖配置可关闭。
+    lio.output.robot: false
+
+    # Wait for RViz 2D Pose Estimate instead of matching from an unknown map origin.
+    lio.relocation.wait_for_initial_pose: true
+    # IMU pose in the PCD/world frame: x, y, z [m], roll, pitch, yaw [degrees].
+    # RViz replaces x/y/yaw; z stays at this value because the tool is two-dimensional.
+    lio.relocation.init_pose: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]

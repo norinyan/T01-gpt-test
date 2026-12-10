@@ -1,0 +1,43 @@
+# 局部规划参数；车辆硬限制只在 robot.yaml 中配置。
+planner:
+  planning_range: 3.0       # 每轮参考段长度，m
+  replan_period: 0.1        # 重规划周期，s；也是新轨迹的接入提前量 = 每轮规划可用的计算时间，超过则丢弃本轮结果
+                            # （日志 WARN "SCAN 超过切换时刻，丢弃本轮结果"）。推荐 0.1～0.5（约 10～2 Hz）：
+                            #   - 下限：≥ 2 × 单轮最大耗时（生成快照 + 规划）。本机仿真实测（2026-11-12）平均约 12 ms、
+                            #     最大约 51 ms → 0.1 可用；AGX 未实测，若出现上述 WARN 就调大（0.2～0.3）
+                            #   - 不建议小于 0.1：感知 10 Hz，更快没有新障碍信息
+                            #   - 调小对障碍反应更快（最坏延迟约 2 × 本值），调大更省算力
+                            # 由 20 ms 控制周期调度，实际频率略低（0.1 时约 8.5 Hz）
+  clearance: 0.10          # 栅格膨胀之外的优化避障距离，m
+  smooth_weight: 1.0       # 样条平滑代价权重
+  collision_weight: 1.0    # 避障代价权重
+  route_weight: 1.0        # 参考路径贴合代价权重
+trajectory_speed:
+  cruise_speed: 0.40
+  acceleration: 0.10
+  deceleration: 0.18
+  lateral_acceleration: 0.04
+# 障碍分三类：固有障碍（map.bin，不在此配置）、实时静态障碍（感知静态点云）、实时动态障碍（感知动态框）。
+obstacles:
+  dynamic_topic: /map_builder/dynamic_obstacles                 # 实时动态障碍框（ObstacleArray）
+  static_points_topic: /map_builder/static_clusters_above_ground # 实时静态障碍点（PointCloud2）
+  static_status_topic: /map_builder/static_obstacles            # 与静态点云同一时间戳的框数组，只用其 observation_valid
+  perception_status_topic: /map_builder/observation_status     # 感知作废原因（JSON），只用于每 5 s 的日志统计
+  require_static_perception: true  # true：实时静态感知没有有效帧（启动后未收到或超过 static_timeout）时停车等待；只在离线调试时关
+  static_timeout: 2.0       # 实时静态点的有效期，s：超过此时间没有新的有效帧就清除旧的静态点（防止人走后留下"幽灵障碍"）；
+                            # require_static_perception 为 true 时同时停车等待
+  static_map_distance: 0.30 # 实时静态点离固有障碍点（水平）不超过此距离即视为地图已有、不再重复处理，m；
+                            # 需大于感知体素（0.2 m）中心偏差 + 定位误差，否则墙边会多出一层"实时静态点"使通道变窄
+  obstacle_timeout: 0.5    # 实时动态障碍框最大年龄，s；超过记录动态输入降级，不使用过期框作安全证明
+  obstacle_inflation: 0.05 # 实时动态障碍框向外膨胀量（感知误差余量），m；固有障碍点和实时静态点不膨胀
+  prediction_time: 2.5      # 近期预测的有效范围（自原始观测时刻起，s）；近期运动与制动扫掠须覆盖，不表示完整轨迹均获许可
+  prediction_uncertainty: 0.3  # 移动的人位置不确定性占其预计走过距离的比例（余量 += 比例 × 速度 × 预测时间）；调大离移动的人更远，越慢的人余量越小
+safety:
+  odom_timeout: 0.5
+  max_tracking_error: 0.50
+  block_timeout: 30.0
+goal:
+  position_tolerance: 0.15  # 正常到达判定：离终点不超过此距离且停稳，m
+  overshoot_tolerance: 0.10
+  near_tolerance: 0.50      # 终点前剩余路线已不够再规划（< 0.3 m）且停稳时：离终点不超过此距离算到达（原因"终点附近停车"），
+                            # 超过则立即报 FAILED（全局重规划），m；须 ≥ position_tolerance

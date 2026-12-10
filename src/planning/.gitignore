@@ -1,0 +1,9 @@
+build/
+install/
+log/
+__pycache__/
+*.pyc
+
+# 运行资源放工作区 resource，配置放 bringup/config。
+/maps/
+/config/

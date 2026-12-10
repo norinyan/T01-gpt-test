@@ -1,0 +1,88 @@
+# 复用定位去畸变点云与 YOLOE 结果；不能将 cloud_topic 改成原始 /lidar_rawdata。
+visual_obstacle_ranging:
+  ros__parameters:
+    # 定位输出的去运动畸变 PointCloud2；不可改接未经去畸变的原始激光。
+    cloud_topic: /lio/cloud_world
+    # 障碍框、接点和地面显示的输出坐标系，需与 planning 的 world 一致。
+    output_frame: world
+    # 机器人机体坐标系；距离测量以该原点为基准。
+    base_frame: base_link
+    # 左右测距与障碍发布主循环上限，Hz；不重复运行 YOLO。
+    rate_hz: 5.0
+    # 地面重拟合频率上限，Hz；复用最近一次仍有效的地面。
+    ground_rate_hz: 2.0
+    # YOLO 源图到当前时刻的最大允许年龄，s；过期不生成有效障碍。
+    max_detection_age_sec: 0.75
+    # 地面模型最大允许年龄，s；超过后拒绝测距并报告 health。
+    max_ground_age_sec: 1.0
+    # 距离为 world 水平面内 base 原点到接地点的距离，不随机身俯仰而改成斜面投影。
+    max_range_m: 5.0
+    # 交点到对应局部地面实测支持的最大距离，m；限制无支持的远端外推。
+    max_ground_support_distance_m: 2.0
+    # 允许的几何敏感度上限，m；不是经真值标定的测距误差或物体尺寸。
+    max_uncertainty_m: 0.35
+    # 射线与地面法向点积绝对值下限，无量纲；太接近平行时拒绝。
+    min_incidence: 0.08
+    # 仅视觉动态障碍物入口过滤分割置信度；低于 0.4 不测距、不生成三维框。
+    min_confidence: 0.40
+    # 每路每帧最多处理的目标数；超过预算将该路观测作废并报告 health。
+    max_objects_per_camera: 32
+    box:
+      # 沿视线方向的厚度是假设包络，不是单目测得的完整物体深度。
+      assumed_depth_m: 0.3
+      # 尺寸只加少量显示余量，不把 geom_sens 当作物体宽度或规划膨胀量。
+      horizontal_margin_m: 0.02
+      # 三维框上下每侧的显示余量，m；接点本身仍保留地面测量值。
+      vertical_margin_m: 0.02
+      # 只用于拒绝异常反投影，不用来补齐画面截断的高度。
+      max_height_m: 3.0
+    # 背景墙、门和楼梯不按可移动物体的下轮廓测距；类别可根据应用调整。
+    classes: [person, bicycle, car, motorcycle, bus, truck, dog, stroller,
+              wheelchair, cart, cardboard box, chair, trash can, traffic cone,
+              barrier, cat, electric scooter]
+    left:
+      # 本路 ObjectSegmentationArray 话题；必须保留源图 header 和 ROI 掩码。
+      detection_topic: /camera/left_rgb/rgbdata/image_obj_seg
+    right:
+      # 本路 ObjectSegmentationArray 话题；必须保留源图 header 和 ROI 掩码。
+      detection_topic: /camera/right_rgb/rgbdata/image_obj_seg
+    ground:
+      # 以机器人或局部网格中心为圆心的地面支持搜索半径，m；具体作用见所在 ground/surface 参数段。
+      radius_m: 6.0
+      # 限制机体附近的离地高度；远端取点窗按允许坡度扩展，兼容升降与上/下坡。
+      min_height_m: -2.0
+      # 机体附近地面候选相对 base 原点的最高高度，m；box 段则表示可见框高度拒绝上限。
+      max_height_m: -0.15
+      # 提取地面低点的水平网格边长，m；每格保留低点以降低拟合计算。
+      voxel_m: 0.15
+      # 每次从去畸变点云最多抽取的原始点数。
+      max_samples: 12000
+      # 地面拟合最多使用的降采样候选点数。
+      max_fit_points: 3000
+      # 地面 RANSAC 的最大迭代次数。
+      iterations: 48
+      # 当前地面模型或局部平面所需的最少内点数；具体对象见所在参数段。
+      min_inliers: 30
+      # 本相机视野内最低地面支持点数；不足时拒绝该路测距。
+      min_camera_overlap_points: 6
+      # 点到候选地面平面的内点距离阈值，m。
+      inlier_threshold_m: 0.035
+      # 平面拟合内点残差 RMS 上限，m。
+      max_rms_m: 0.025
+      # 全局候选地面内点占比下限，0～1。
+      min_inlier_ratio: 0.35
+      # 地面平面相对重力方向允许的最大坡度，度。
+      max_slope_deg: 25.0
+      surface:
+        # 局部地面平面网格边长，m。
+        cell_m: 1.0
+        # 以机器人或局部网格中心为圆心的地面支持搜索半径，m；具体作用见所在 ground/surface 参数段。
+        radius_m: 1.1
+        # 局部平面超出自身支持边界的最大外推距离，m。
+        extrapolation_m: 0.45
+        # 相邻局部地面平面允许的最大高差，m；超过不视为连续地面。
+        max_step_m: 0.10
+        # 当前地面模型或局部平面所需的最少内点数；具体对象见所在参数段。
+        min_inliers: 12
+        # 一次地面更新最多保留的局部平面数，限制算力和内存。
+        max_patches: 64

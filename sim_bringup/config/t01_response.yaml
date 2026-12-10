@@ -1,0 +1,13 @@
+# t01_nav_20261203_133700 录包拟合：规划发令到里程计速度的近似响应。
+kinematic_vehicle:
+  ros__parameters:
+    response:
+      enabled: true
+      v_tau: 0.52          # s，线速度一阶跟随
+      w_tau: 0.80          # s，角速度一阶跟随
+      v_deadband: 0.01     # m/s，线速度小指令软阈值
+      w_spin_deadband: 0.28 # rad/s，仅原地转向的小指令软阈值
+      w_spin_gain: 1.21
+      w_drive_gain: 0.92
+      w_blend_start_v: 0.02 # m/s，以下按原地转向
+      w_blend_end_v: 0.07   # m/s，以上按行进转向，中间线性混合

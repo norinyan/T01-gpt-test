@@ -1,0 +1,12 @@
+speed_limit_layer:
+  ros__parameters:
+    zone1:
+      # 区域点云路径，相对 resource 根；不以当前 shell 工作目录解析。
+      pcd: "locmaps/zone1.pcd"
+      # 区域内允许的最高速度，m/s。
+      speed: 0.5
+    zone2:
+      # 区域点云路径，相对 resource 根；不以当前 shell 工作目录解析。
+      pcd: "locmaps/zone2.pcd"
+      # 区域内允许的最高速度，m/s。
+      speed: 1.0

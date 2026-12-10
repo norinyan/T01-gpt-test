@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.8)
+project(t01_control_plot)
+
+find_package(ament_cmake REQUIRED)
+find_package(planning_interfaces REQUIRED)
+find_package(pluginlib REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(rviz_common REQUIRED)
+find_package(std_srvs REQUIRED)
+find_package(visualization_msgs REQUIRED)
+find_package(Qt5 REQUIRED COMPONENTS Widgets)
+
+add_library(tracking_debug_tool SHARED rviz/tracking_debug_tool.cpp)
+target_compile_features(tracking_debug_tool PRIVATE cxx_std_17)
+ament_target_dependencies(tracking_debug_tool planning_interfaces pluginlib rclcpp rviz_common std_srvs visualization_msgs)
+target_link_libraries(tracking_debug_tool Qt5::Widgets)
+pluginlib_export_plugin_description_file(rviz_common rviz/tracking_debug_plugins.xml)
+install(TARGETS tracking_debug_tool LIBRARY DESTINATION lib)
+
+ament_package()

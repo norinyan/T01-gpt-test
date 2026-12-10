@@ -1,0 +1,303 @@
+# RViz显示配置；同名属性在后续显示项中的单位和含义相同，仅首次出现处注释。
+# NDT/ICP 定位：灰色先验地图、彩色配准扫描、青色校正轨迹、黄色 IMU 预测。
+# RViz面板列表，属于界面布局。
+Panels:
+# RViz 插件类型；需安装对应显示/工具插件。
+- Class: rviz_common/Displays
+  # 显示项、面板或工具的界面名称，可自由命名。
+  Name: Displays
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Class: ''
+  # 显示项列表；这里只影响RViz订阅和绘制，不配置算法节点。
+  Displays:
+  # 显示透明度，0全透明、1不透明。
+  - Alpha: 0.5
+    # 网格单元边长，m。
+    Cell Size: 1
+    Class: rviz_default_plugins/Grid
+    # 固定 RGB 颜色，分量范围0～255。
+    Color: 160; 160; 164
+    # 该显示项是否订阅并绘制；打开图像显示会触发按需生成叠加图。
+    Enabled: true
+    # 路径或网格的线条绘制方式。
+    Line Style:
+      # 线条宽度，m；仅控制显示粗细。
+      Line Width: 0.029999999329447746
+      # 所在属性的实际取值；Topic下为话题名，其他位置按对应插件解释。
+      Value: Lines
+    Name: Grid
+    # 网格法向额外单元数量。
+    Normal Cell Count: 0
+    # 当前显示的平移偏移；三维位置单位m，只影响显示。
+    Offset:
+      # 所在属性组的X分量；三维位置单位m，窗口布局位置单位像素。
+      X: 0
+      # 所在属性组的Y分量；三维位置单位m，窗口布局位置单位像素。
+      Y: 0
+      # 所在属性组的Z分量；三维位置单位m，不用于修改输入障碍物的高度。
+      Z: 0
+    # 网格所在平面，例如XY。
+    Plane: XY
+    # 网格平面沿每轴的单元数量。
+    Plane Cell Count: 10
+    # 网格等显示项的参考TF坐标系。
+    Reference Frame: <Fixed Frame>
+    Value: true
+  - Alpha: 1.0
+    # 是否从当前点云自动估计强度着色范围。
+    Autocompute Intensity Bounds: true
+    Autocompute Value Bounds:
+      # 当前着色或显示属性的上界；单位由所在属性组决定。
+      Max Value: 10
+      # 当前着色或显示属性的下界；单位由所在属性组决定。
+      Min Value: -10
+      Value: true
+    # 按坐标着色时选择的轴，X/Y/Z；不改变点云坐标。
+    Axis: Z
+    # 强度着色读取的点云字段名，需与 PointCloud2 fields 一致。
+    Channel Name: intensity
+    Class: rviz_default_plugins/PointCloud2
+    Color: 255; 255; 255
+    # 点云着色依据：FlatColor固定颜色，Intensity强度等。
+    Color Transformer: AxisColor
+    # 点云显示保留时间，s；0只保留当前消息，较大会产生历史叠影。
+    Decay Time: 0
+    Enabled: true
+    # 是否反转彩虹色带。
+    Invert Rainbow: false
+    # 色带上界对应的RGB颜色。
+    Max Color: 255; 255; 255
+    # 固定强度着色范围的上界；自动范围关闭时使用。
+    Max Intensity: 255
+    # 色带下界对应的RGB颜色。
+    Min Color: 0; 0; 0
+    # 固定强度着色范围的下界；自动范围关闭时使用。
+    Min Intensity: 3
+    Name: Registered scan
+    # 点云位置字段解释方式；XYZ读取x/y/z，不改变实测位置。
+    Position Transformer: XYZ
+    # 是否允许鼠标选中当前显示对象。
+    Selectable: true
+    # 点云点大小，像素；较大会增大显示覆盖范围。
+    Size (Pixels): 3
+    # 点云绘制体素/球体大小，m；不代表算法障碍尺寸。
+    Size (m): 0.009999999776482582
+    # 点云或路径的显示样式；仅改变渲染。
+    Style: Points
+    Topic:
+      # ROS订阅队列深度，条；较大可缓存更多历史消息。
+      Depth: 5
+      # 订阅持久性：Transient Local可接历史快照，Volatile只收新消息。
+      Durability Policy: Volatile
+      # 等待TF可用的显示消息过滤队列大小，条。
+      Filter size: 10
+      # 订阅历史策略；Keep Last仅缓存最近Depth条。
+      History Policy: Keep Last
+      # 订阅可靠性；Best Effort可匹配传感器最佳努力输出，Reliable要求可靠发布。
+      Reliability Policy: Best Effort
+      Value: /lio/cloud_world
+    # 视图是否使用全局Fixed Frame作为参考。
+    Use Fixed Frame: true
+    # 是否使用彩虹色带进行数值着色。
+    Use rainbow: true
+    Value: true
+  - Alpha: 1
+    # 保留的历史路径/消息数量；调大会增加内存和绘制负载。
+    Buffer Length: 1
+    Class: rviz_default_plugins/Path
+    Color: 0; 230; 210
+    Enabled: true
+    # 箭头头部直径，m。
+    Head Diameter: 0.30000001192092896
+    # 箭头头部长度，m。
+    Head Length: 0.20000000298023224
+    # 箭头/坐标轴显示长度，m，含义由当前显示插件决定。
+    Length: 0.30000001192092896
+    Line Style: Billboards
+    Line Width: 0.05
+    Name: NDT and ICP corrections
+    Offset:
+      X: 0
+      Y: 0
+      Z: 0
+    # 路径姿态标记的RGB颜色。
+    Pose Color: 255; 85; 255
+    # 路径姿态显示方式，例如坐标轴或箭头。
+    Pose Style: None
+    # 显示几何体的半径，m。
+    Radius: 0.029999999329447746
+    # 箭头杆直径，m。
+    Shaft Diameter: 0.10000000149011612
+    # 箭头杆长度，m。
+    Shaft Length: 0.10000000149011612
+    Topic:
+      Depth: 5
+      Durability Policy: Volatile
+      Filter size: 10
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /fusion_path
+    Value: true
+  - Alpha: 0.28
+    Autocompute Intensity Bounds: true
+    Autocompute Value Bounds:
+      Max Value: 10
+      Min Value: -10
+      Value: true
+    Axis: Z
+    Channel Name: intensity
+    Class: rviz_default_plugins/PointCloud2
+    Color: 185; 194; 209
+    Color Transformer: FlatColor
+    Decay Time: 0
+    Enabled: true
+    Invert Rainbow: false
+    Max Color: 255; 255; 255
+    Max Intensity: 255
+    Min Color: 0; 0; 0
+    Min Intensity: 1
+    Name: Prior map
+    Position Transformer: XYZ
+    Selectable: true
+    Size (Pixels): 2
+    Size (m): 0.009999999776482582
+    Style: Points
+    Topic:
+      Depth: 5
+      Durability Policy: Transient Local
+      Filter size: 10
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /lio/global_map
+    Use Fixed Frame: true
+    Use rainbow: true
+    Value: true
+  - Alpha: 1
+    Buffer Length: 1
+    Class: rviz_default_plugins/Path
+    Color: 255; 198; 66
+    Enabled: true
+    Head Diameter: 0.30000001192092896
+    Head Length: 0.20000000298023224
+    Length: 0.30000001192092896
+    Line Style: Billboards
+    Line Width: 0.025
+    Name: Realtime IMU prediction
+    Offset:
+      X: 0
+      Y: 0
+      Z: 0
+    Pose Color: 255; 85; 255
+    Pose Style: None
+    Radius: 0.029999999329447746
+    Shaft Diameter: 0.10000000149011612
+    Shaft Length: 0.10000000149011612
+    Topic:
+      Depth: 5
+      Durability Policy: Volatile
+      Filter size: 10
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /realtime_path
+    Value: true
+  Enabled: true
+  Global Options:
+    # 三维视窗背景 RGB，分量范围0～255。
+    Background Color: 24; 28; 36
+    # 所有三维显示变换到的固定坐标系，必须与地图和障碍输出一致。
+    Fixed Frame: world
+    # RViz渲染频率上限，Hz；不是感知输出频率。
+    Frame Rate: 30
+  Name: root
+  # 鼠标交互工具列表；其中目标/初始位姿工具可以发布ROS消息。
+  Tools:
+  - Class: rviz_default_plugins/Interact
+    # 是否隐藏没有活动发布者的对象。
+    Hide Inactive Objects: true
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Select
+  - Class: rviz_default_plugins/FocusCamera
+  - Class: rviz_default_plugins/Measure
+    # 路径线条固定RGB颜色。
+    Line color: 128; 128; 0
+  - Class: rviz_default_plugins/SetInitialPose
+    # 2D初始位姿工具发布的X方向位置方差，m²。
+    Covariance x: 0.25
+    # 2D初始位姿工具发布的Y方向位置方差，m²。
+    Covariance y: 0.25
+    # 2D初始位姿工具发布的偏航角方差，rad²。
+    Covariance yaw: 0.06853891909122467
+    Topic:
+      Depth: 5
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /initialpose
+  - Class: rviz_default_plugins/SetGoal
+    Topic:
+      Depth: 5
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /goal_pose
+  - Class: rviz_default_plugins/PublishPoint
+    # 目标工具是否单击即发送，关闭时通常需拖拽选择朝向。
+    Single click: true
+    Topic:
+      Depth: 5
+      Durability Policy: Volatile
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /clicked_point
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      # 轨道相机到焦点的距离，m。
+      Distance: 37.0
+      Enable Stereo Rendering:
+        # 立体观察左右眼间距，m。
+        Stereo Eye Separation: 0.05999999865889549
+        # 立体观察焦距，m。
+        Stereo Focal Distance: 1
+        # 是否交换立体观察左右眼。
+        Swap Stereo Eyes: false
+        Value: false
+      Focal Point:
+        X: 11.0
+        Y: -2.0
+        Z: -0.5
+      # 焦点标记是否保持固定显示尺寸。
+      Focal Shape Fixed Size: true
+      # 焦点标记的显示大小；仅影响观察视图。
+      Focal Shape Size: 0.05000000074505806
+      # 是否反转当前视图的Z轴观察方向；不修改消息坐标。
+      Invert Z Axis: false
+      Name: Current View
+      # 视图近裁剪距离，m；过大时近处物体会看不到。
+      Near Clip Distance: 0.009999999776482582
+      # 当前轨道视图的俯仰角，rad。
+      Pitch: 1.48
+      # 轨道相机跟随的TF目标坐标系。
+      Target Frame: <Fixed Frame>
+      Value: Orbit (rviz)
+      # 当前轨道视图的偏航角，rad。
+      Yaw: 4.71
+    # 保存的视角列表；不影响机器人状态。
+    Saved: null
+Window Geometry:
+  # 窗口宽度，像素；不表示机器人或障碍尺寸。
+  Width: 1600
+  # 窗口高度，像素；不表示障碍物高度。
+  Height: 960
+  X: 120
+  Y: 50
+  # 是否隐藏左侧停靠面板。
+  Hide Left Dock: false
+  # 是否隐藏右侧停靠面板。
+  Hide Right Dock: true

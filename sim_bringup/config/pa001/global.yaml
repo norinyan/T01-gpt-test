@@ -1,0 +1,19 @@
+# 全局规划参数：global_node 和离线地图工具读取。
+# 车辆相关的值从 robot.yaml 读取，这里不重复。
+# 标记：[建图] 修改后需重新生成规划地图
+# 文件路径相对 planning/maps/。
+
+map:
+  ground_file: ground.pcd        # 输入：清理后的地面点云
+  obstacles_file: obstacles.pcd  # 输入：清理后的静态障碍物点云
+  planning_map: map.yaml         # build_map 输出、global_node 加载的规划地图（数据在同名 .bin，含障碍点）
+
+tomography:
+  resolution: 0.10   # 栅格边长，m；按 PCD 点密度选，调小更精细但更慢 [建图]
+  ground_h: -1.6     # 最低切片的起始高度，取略低于最低地面的 Z，m [建图]
+  slice_dh: 0.50     # 切片间距，m；不大于楼层或台面之间的高差 [建图]
+  safe_margin: 0.40  # 代价衰减范围，m；离障碍超过"半车宽 + 安全余量 + 本值"的地方代价为 0。调大路线在更宽的范围内避开墙 [建图]
+
+planner:
+  max_planning_time: 10.0  # 规划时间上限，s；超时按失败处理并报告原因。调大能算出更绕的路线（如远处掉头），等待也更久
+  clearance_weight: 1.0    # 靠近墙和障碍的代价权重；调大路线更靠通道中间、更绕，0 为只求最短（会贴着门框和墙角）

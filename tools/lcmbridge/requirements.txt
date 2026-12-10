@@ -1,0 +1,2 @@
+# ROS2→LCM 速度桥使用的 Python 运行库。
+lcm
